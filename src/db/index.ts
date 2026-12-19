@@ -463,8 +463,9 @@ export async function getDmVerifiedUser(db: D1Database, userId: number): Promise
     .first<DmVerifiedRow>();
 }
 
-export async function deleteDmVerifiedUser(db: D1Database, userId: number): Promise<void> {
-  await db.prepare("DELETE FROM dm_verified_users WHERE user_id = ?").bind(userId).run();
+export async function deleteDmVerifiedUser(db: D1Database, userId: number): Promise<boolean> {
+  const result = await db.prepare("DELETE FROM dm_verified_users WHERE user_id = ?").bind(userId).run();
+  return (result.meta.changes ?? 0) > 0;
 }
 
 // ---------------------------------------------------------------- dm blacklist

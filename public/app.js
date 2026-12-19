@@ -1476,6 +1476,20 @@ async function sendReply() {
   }
 }
 
+async function reverifyContact() {
+  const contact = state.inbox.contact;
+  if (!contact) return;
+  const uid = contact.userId;
+  try {
+    await api(`/api/dm/conversations/${uid}/reverify`, { method: "POST", body: {} });
+    toast(t("inbox.reverifiedToast"));
+    await loadThread();
+    await loadInbox();
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
 async function toggleBlock() {
   const contact = state.inbox.contact;
   if (!contact) return;
@@ -1511,6 +1525,7 @@ const ACTION_KEYS = {
   "dm.reply_sent": "action.replySent",
   "dm.blocked": "action.blockedUser",
   "dm.unblocked": "action.unblockedUser",
+  "dm.reverify": "action.reverified",
   "admin.login_issued": "action.adminLogin",
   "settings.updated": "action.settingsUpdated",
   "settings.reset": "action.settingsReset",
@@ -1640,6 +1655,7 @@ function actionOptions() {
     ["dm.reply_sent", t("action.replySent")],
     ["dm.blocked", t("action.blockedUser")],
     ["dm.unblocked", t("action.unblockedUser")],
+    ["dm.reverify", t("action.reverified")],
     ["admin.login_issued", t("action.adminLogin")],
     ["settings.updated", t("action.settingsUpdated")],
   ];
@@ -2380,6 +2396,7 @@ $("reply-quote-cancel").addEventListener("click", () => {
   $("reply-quote").classList.add("hidden");
 });
 $("thread-block").addEventListener("click", () => void toggleBlock());
+$("thread-reverify").addEventListener("click", () => void reverifyContact());
 
 $("inbox-messages").addEventListener("click", async (event) => {
   const replyButton = event.target.closest(".msg__reply");

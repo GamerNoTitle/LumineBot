@@ -1051,6 +1051,23 @@ export function createApi(): Hono<AppBindings> {
     return c.json({ ok: true });
   });
 
+  api.post("/api/dm/conversations/:userId/reverify", async (c) => {
+    const auth = await requireAdmin(c);
+    if ("error" in auth) return c.json({ ok: false, error: auth.error }, auth.status);
+    const ctx = auth.ctx;
+    const userId = Number.parseInt(c.req.param("userId") ?? "", 10);
+    if (!Number.isSafeInteger(userId) || userId <= 0) return c.json({ ok: false, error: "userId 不合法" }, 400);
+    const removed = await deleteDmVerifiedUser(ctx.db, userId);
+    await appendAudit(ctx.db, {
+      actorId: auth.userId,
+      actorType: "super_admin",
+      action: "dm.reverify",
+      targetUserId: userId,
+      detail: { via: "miniapp", removed },
+    });
+    return c.json({ ok: true, removed });
+  });
+
   api.post("/api/dm/conversations/:userId/unblock", async (c) => {
     const auth = await requireAdmin(c);
     if ("error" in auth) return c.json({ ok: false, error: auth.error }, auth.status);
