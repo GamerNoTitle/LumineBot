@@ -452,13 +452,13 @@ function renderVerification() {
     sub: t("hero.verifySub"),
     chips: [{ text: t("hero.remaining", { time: "10:00" }), id: "hero-countdown", strong: true }],
   });
-  startCountdown(state.verification.expiresAt);
+  startCountdown(state.verification.expiresAt, state.verification.createdAt);
   void loadPanel();
 }
 
-function startCountdown(expiresAt) {
+function startCountdown(expiresAt, startedAt = null) {
   clearInterval(state.timer);
-  const totalMs = Math.max(1, expiresAt - Date.now());
+  const totalMs = Math.max(1, startedAt ? expiresAt - startedAt : expiresAt - Date.now());
   const tick = () => {
     const left = Math.max(0, expiresAt - Date.now());
     const total = Math.floor(left / 1000);
@@ -470,6 +470,7 @@ function startCountdown(expiresAt) {
     const mask = $("wavy-mask");
     if (mask) {
       const pct = Math.max(0, Math.min(1, left / totalMs)) * 100;
+      // 剩余时间比例按验证创建时间计算，避免打开 MiniApp 较晚时进度条从满格重新开始
       mask.style.setProperty("--pct", `${pct}%`);
     }
     if (left === 0) {
