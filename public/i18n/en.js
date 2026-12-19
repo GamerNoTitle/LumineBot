@@ -240,7 +240,7 @@ export default {
   "verify.noVerification": "Cannot create a verification right now, please try again later",
   "verify.openBot": "Open the bot",
   "verify.quotaExceeded": "Too many verification attempts today. Please try again tomorrow.",
-  "verify.verifiedText": "You are verified and can message the admin directly.",
+  "verify.verifiedText": "You have verified your identity and can message me directly now",
   "verify.verifiedTitle": "Verified",
   "verify.verifiedUntil": "Valid until {time}",
 };

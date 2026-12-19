@@ -240,7 +240,7 @@ export default {
   "verify.noVerification": "暂时无法创建验证，请稍后再试",
   "verify.openBot": "打开 Bot",
   "verify.quotaExceeded": "今日验证次数过多，请明天再试",
-  "verify.verifiedText": "你已通过验证，可以直接给管理员发送消息。",
+  "verify.verifiedText": "你已验证你的身份，可以直接给我发消息了",
   "verify.verifiedTitle": "已验证",
   "verify.verifiedUntil": "有效期至 {time}",
 };
