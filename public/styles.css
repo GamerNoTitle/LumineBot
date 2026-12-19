@@ -2444,3 +2444,48 @@ md-dialog {
 #empty-text {
   white-space: pre-line;
 }
+
+/* 手机端会话头部：姓名信息单独一行，状态和按钮放第二行，避免挤在一起 */
+@media (max-width: 899px) {
+  .inbox__thread-head {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .inbox__back {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .inbox__thread-head > .inbox__avatar {
+    grid-column: 2;
+    grid-row: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .inbox__who {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .inbox__thread-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: var(--hairline);
+  }
+
+  .inbox__thread-actions .inbox__reverify {
+    margin-left: auto;
+  }
+}
