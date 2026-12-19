@@ -334,6 +334,10 @@ export class TelegramApi {
     });
   }
 
+  deleteMyCommands(scope?: Record<string, unknown>) {
+    return this.safe<boolean>("deleteMyCommands", scope ? { scope } : {});
+  }
+
   setChatMenuButton(menuButton: Record<string, unknown>) {
     return this.safe<boolean>("setChatMenuButton", { menu_button: menuButton });
   }

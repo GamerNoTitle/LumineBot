@@ -51,8 +51,8 @@ async function handleAdminMessage(ctx: BotContext, message: TgMessage): Promise<
   const from = message.from!;
 
   if (message.text?.startsWith("/")) {
-    await handleCommand(ctx, message, true);
-    return;
+    const handled = await handleCommand(ctx, message, true);
+    if (handled) return;
   }
 
   const reply = message.reply_to_message;
@@ -177,8 +177,9 @@ async function handleUserMessage(ctx: BotContext, message: TgMessage, updateId: 
 
   if (verified) {
     if (message.text?.startsWith("/")) {
-      await handleCommand(ctx, message, false);
-      return;
+      const handled = await handleCommand(ctx, message, false);
+      if (handled) return;
+      return; // 不再支持其它命令，避免把 /help 之类发给管理员
     }
 
     const adminId = ctx.config.primaryAdminId;

@@ -80,11 +80,7 @@ async function setWebhook(c: Context<AppBindings>): Promise<Response> {
     return c.json({ ok: false, error: `setWebhook 失败：${err instanceof Error ? err.message : String(err)}` }, 502);
   }
 
-  await ctx.tg.setMyCommands([
-    { command: "start", description: "开始 / 打开 MiniApp" },
-    { command: "help", description: "查看帮助" },
-    { command: "id", description: "查看你的 Telegram ID" },
-  ]);
+  await ctx.tg.deleteMyCommands();
 
   await ctx.tg.setChatMenuButton({
     type: "web_app",

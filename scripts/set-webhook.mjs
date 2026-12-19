@@ -130,13 +130,7 @@ await call("setWebhook", {
 });
 console.log(`webhook 已设置: ${webhookUrl.replace(secret, "<secret>")}`);
 
-await call("setMyCommands", {
-  commands: [
-    { command: "start", description: "开始 / 打开 MiniApp" },
-    { command: "help", description: "查看帮助" },
-    { command: "id", description: "查看你的 Telegram ID" },
-  ],
-}).catch((err) => console.warn(`setMyCommands 跳过: ${err.message}`));
+await call("deleteMyCommands", {}).catch((err) => console.warn(`deleteMyCommands 跳过: ${err.message}`));
 
 await call("setChatMenuButton", {
   menu_button: {

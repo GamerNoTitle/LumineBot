@@ -7,7 +7,7 @@ export default {
   "dm.verifyTimeout": "Verification timed out. Send a message again to get a new verification link.",
   "dm.verifyFailed": "Verification failed. Send a message again to get a new verification link.",
   "dm.rateLimited": "Too many verification attempts today. Please try again tomorrow.",
-  "dm.verifiedHelp": "You are verified and can message me directly.\n/help for help\n/id to see your ID",
+  "dm.verifiedHelp": "You are verified and can message me directly.\n/id to see your ID",
   "dm.userHelp": "Send any message to reach the admin.\nIf you are not verified yet, tap the MiniApp button to complete the captcha first.\n/id to see your ID",
   "dm.idInfo": "Your ID: <code>{id}</code>",
   "dm.adminPanel": "<b>DM Inbox</b>\nTap the button below to open the MiniApp, read all archived messages and reply directly.",

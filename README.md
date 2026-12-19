@@ -130,14 +130,12 @@ curl https://<YOUR_DOMAIN>/health
 - 在 MiniApp 收件箱里可以查看所有会话、媒体和验证前消息，直接文字回复或拉黑用户
 - 在浏览器打开 `https://<YOUR_DOMAIN>/admin`，点「通过 Telegram 验证身份」，Bot 会发一条一次性后台登录链接，点开就能进后台
 
-常用管理员命令：
+只保留了两个命令：
 
-- `/start` / `/inbox`：打开收件箱
+- `/start`：打开收件箱（浏览器后台登录也会用到 `/start admin_<nonce>`）
 - `/id`：查看自己的 Telegram ID
-- `/blacklist`：查看私聊黑名单
-- `/addblacklist <uid|@user>`：拉黑用户
-- `/delblacklist <uid>`：移出黑名单
-- `/unban <uid>`：移出黑名单
+
+其它管理操作都在 MiniApp 里完成。
 
 ## 数据表
 

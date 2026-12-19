@@ -6,7 +6,7 @@ export default {
   "dm.verifyTimeout": "验证已超时，请重新发送消息获取新的验证入口。",
   "dm.verifyFailed": "验证没有通过，请重新发送消息获取新的验证入口。",
   "dm.rateLimited": "今日验证次数过多，请明天再试。",
-  "dm.verifiedHelp": "你已验证，可以直接发送消息。\n/help 查看帮助\n/id 查看你的 ID",
+  "dm.verifiedHelp": "你已验证，可以直接发送消息。\n/id 查看你的 ID",
   "dm.userHelp": "发送任意消息即可联系管理员。\n如果尚未验证，请先点击 MiniApp 按钮完成人机验证。\n/id 查看你的 ID",
   "dm.idInfo": "你的 ID：<code>{id}</code>",
   "dm.adminPanel": "<b>私信收件箱</b>\n点击下方按钮打开 MiniApp，查看所有私聊留档并直接回复。",
