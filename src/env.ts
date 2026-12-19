@@ -202,7 +202,7 @@ export async function loadConfig(env: Env): Promise<Config> {
     retentionDays: parseIntOr(get("AUDIT_RETENTION_DAYS"), 365, 0, 3650),
     captchaEnabled: parseBool(raw("CAPTCHA_ENABLED"), true),
     captchaProvider,
-    capjsUrl: (get("CAPTCHA_CAPJS_URL") || get("CAPTCHA_URL") || "https://cap.bili33.top").trim() || null,
+    capjsUrl: (get("CAPTCHA_CAPJS_URL") || get("CAPTCHA_URL")).trim() || null,
     turnstileSiteKey: (get("TURNSTILE_SITE_KEY") ?? "").trim() || null,
     turnstileSecret: (get("TURNSTILE_SECRET") ?? "").trim() || null,
     turnstileVerifyUrl: get("TURNSTILE_VERIFY_URL", "https://challenges.cloudflare.com/turnstile/v0/siteverify"),

@@ -38,13 +38,17 @@ export const captchaProvider: VerifyProvider = {
       };
     }
 
+    if (!ctx.config.capjsUrl) {
+      throw new Error("人机验证服务未配置：请在设置页填写 CAPTCHA_CAPJS_URL");
+    }
+
     return {
       challenge: challengeFor(ctx.verification),
       note: "完成验证后即可直接发送消息",
       requirements: {
         provider: "cap",
         endpoint: `/api/captcha/${ctx.verification.id}/`,
-        widget: `${(ctx.config.capjsUrl ?? "").replace(/\/+$/, "")}/cap.min.js`,
+        widget: `${ctx.config.capjsUrl.replace(/\/+$/, "")}/cap.min.js`,
       },
     };
   },

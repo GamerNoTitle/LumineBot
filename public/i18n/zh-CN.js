@@ -208,7 +208,7 @@ export default {
   "settings.group.verify": "验证与归档",
   "settings.hint.ADMIN_IDS": "超级管理员 Telegram id，逗号分隔；第一个是接收私聊转发的管理员",
   "settings.hint.AUDIT_RETENTION_DAYS": "验证记录和审计日志的保留天数，0 表示永久保留（私聊归档不受此限制）",
-  "settings.hint.CAPTCHA_CAPJS_URL": "自建 Cap.js 的地址，默认 https://cap.bili33.top",
+  "settings.hint.CAPTCHA_CAPJS_URL": "自建 Cap.js 的地址（选择 cap 验证方式时必填）",
   "settings.hint.CAPTCHA_ENABLED": "默认开启；私聊只需通过人机验证即可发送消息",
   "settings.hint.CAPTCHA_PROVIDER": "cap = 自建 Cap.js；turnstile = Cloudflare Turnstile",
   "settings.hint.DM_VERIFY_TTL_DAYS": "用户通过验证后可以私聊的有效天数，默认 30 天",

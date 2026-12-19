@@ -103,7 +103,7 @@ curl https://<YOUR_DOMAIN>/health
 
 不需要手动填任何设置就能跑起来，默认是：
 
-- 验证码：`CAPTCHA_ENABLED=true`，`CAPTCHA_PROVIDER=cap`，`CAPTCHA_CAPJS_URL=https://cap.bili33.top`
+- 验证码：`CAPTCHA_ENABLED=true`，`CAPTCHA_PROVIDER=cap`，`CAPTCHA_CAPJS_URL` 需要在设置页填写你自己的 Cap.js 地址
 - 验证码有效期：10 分钟（`VERIFY_TTL_SECONDS=600`）
 - 每天最多验证次数：10 次（`VERIFY_DAILY_LIMIT=10`）
 - 验证通过后可以私聊 30 天（`DM_VERIFY_TTL_DAYS=30`）

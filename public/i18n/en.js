@@ -208,7 +208,7 @@ export default {
   "settings.group.verify": "Verification & archive",
   "settings.hint.ADMIN_IDS": "Super admin Telegram ids, comma separated. The first one receives forwarded DMs",
   "settings.hint.AUDIT_RETENTION_DAYS": "Days to keep verification records and audit log; 0 means keep forever (DM archive is not affected)",
-  "settings.hint.CAPTCHA_CAPJS_URL": "Address of your self-hosted Cap.js, default https://cap.bili33.top",
+  "settings.hint.CAPTCHA_CAPJS_URL": "Address of your self-hosted Cap.js (required when using the cap provider)",
   "settings.hint.CAPTCHA_ENABLED": "On by default; passing the captcha is enough to send a DM",
   "settings.hint.CAPTCHA_PROVIDER": "cap = self-hosted Cap.js; turnstile = Cloudflare Turnstile",
   "settings.hint.DM_VERIFY_TTL_DAYS": "How many days a verified user can DM after passing, default 30",
