@@ -541,7 +541,7 @@ const METHOD_ICONS = {
 };
 
 function methodIcon(id) {
-  return METHOD_ICONS[id] ?? "";
+  return METHOD_ICONS[id === "github" ? "ssh" : id] ?? "";
 }
 
 async function renderMethod(body, method) {
