@@ -21,7 +21,7 @@ npx tsc -p ui --noEmit
 npm run build:ui
 ```
 
-推送 `main` 分支会触发 Cloudflare Workers Builds 自动部署。首次请求会自动执行建表 SQL（`src/db/schema.ts`，与 `migrations/0001_init.sql` 保持一致），也可以手动执行：
+推送 `master` 分支会触发 Cloudflare Workers Builds 自动部署。首次请求会自动执行建表 SQL（`src/db/schema.ts`，与 `migrations/0001_init.sql` 保持一致），也可以手动执行：
 
 ```bash
 npx wrangler d1 migrations apply database --remote
