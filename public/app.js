@@ -968,9 +968,6 @@ async function enterBrowserGate() {
       </div>
       <div class="panel__actions panel__actions--center">
         <md-filled-button id="gate-bot">${esc(t("gate.bot.button"))}</md-filled-button>
-      </div>
-      <div class="panel__actions panel__actions--center" style="margin-top:12px">
-        <md-text-button id="gate-admin">${esc(t("gate.admin.link"))}</md-text-button>
       </div>`;
 
   setHero({
@@ -984,9 +981,6 @@ async function enterBrowserGate() {
     $("gate-bot")?.addEventListener("click", () => {
       if (bot) window.open(`https://t.me/${bot}`, "_blank", "noopener");
       else $("gate-desc").textContent = t("gate.bot.missing");
-    });
-    $("gate-admin")?.addEventListener("click", () => {
-      location.href = "/admin";
     });
     return;
   }
