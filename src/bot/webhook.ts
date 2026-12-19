@@ -107,6 +107,7 @@ async function handleAdminMessage(ctx: BotContext, message: TgMessage): Promise<
     mediaFileId: content.mediaFileId,
     mediaUniqueId: content.mediaUniqueId,
     meta: content.meta,
+    preVerification: false,
     createdAt: at,
   });
 
@@ -141,6 +142,7 @@ async function handleUserMessage(ctx: BotContext, message: TgMessage, updateId: 
   }
 
   const blocked = await isDmBlacklisted(ctx.db, userId, from.username);
+  const verified = await isUserVerified(ctx, userId);
 
   const messageId = await insertDmMessage(ctx.db, {
     userId,
@@ -156,6 +158,7 @@ async function handleUserMessage(ctx: BotContext, message: TgMessage, updateId: 
     mediaFileId: content.mediaFileId,
     mediaUniqueId: content.mediaUniqueId,
     meta: content.meta,
+    preVerification: !verified,
     createdAt: at,
   });
 
@@ -172,7 +175,6 @@ async function handleUserMessage(ctx: BotContext, message: TgMessage, updateId: 
 
   if (blocked) return;
 
-  const verified = await isUserVerified(ctx, userId);
   if (verified) {
     if (message.text?.startsWith("/")) {
       await handleCommand(ctx, message, false);

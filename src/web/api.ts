@@ -86,6 +86,7 @@ function serializeMessage(row: DmMessageRow) {
     meta: parseDetail(row.meta),
     mediaUrl: row.media_file_id ? `/api/dm/media/${row.id}` : null,
     replyToId: row.reply_to_id,
+    preVerification: row.pre_verification === 1,
     createdAt: row.created_at,
   };
 }
@@ -1006,6 +1007,7 @@ export function createApi(): Hono<AppBindings> {
       mediaFileId: null,
       mediaUniqueId: null,
       meta: {},
+      preVerification: false,
       createdAt: now,
     });
     await touchContact(ctx.db, {

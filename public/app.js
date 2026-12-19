@@ -1290,8 +1290,13 @@ function messageHtml(msg) {
   }
   const time = fmtTime(msg.createdAt);
   const source = msg.source === "miniapp" ? " · MiniApp" : "";
+  const preTag =
+    msg.direction === "in" && msg.preVerification
+      ? `<span class="msg__tag">${esc(t("inbox.preVerification"))}</span>`
+      : "";
   return `<div class="msg msg--${msg.direction}" data-message-id="${msg.id}">
     <div class="msg__bubble">
+      ${preTag}
       ${quote}
       ${messageContentHtml(msg)}
       <div class="msg__foot">
@@ -1526,7 +1531,18 @@ function describeDetail(detail) {
   const parts = [];
   if (detail.method) parts.push(METHOD_KEYS[detail.method] ? t(METHOD_KEYS[detail.method]) : detail.method);
   if (detail.reason) parts.push(REASON_KEYS[detail.reason] ? t(REASON_KEYS[detail.reason]) : detail.reason);
-  if (detail.source) parts.push(t("detail.source", { source: detail.source }));
+  if (detail.source) {
+    const SOURCE_KEYS = {
+      dm: "detail.source.dm",
+      admin: "detail.source.admin",
+      telegram: "Telegram",
+      miniapp: "MiniApp",
+    };
+    const rawSource = String(detail.source);
+    const sourceKey = SOURCE_KEYS[rawSource];
+    const source = sourceKey ? (sourceKey.includes(".") ? t(sourceKey) : sourceKey) : rawSource;
+    parts.push(t("detail.source", { source }));
+  }
   if (detail.messageId) parts.push(t("detail.messageId", { id: detail.messageId }));
   if (typeof detail.error === "string") parts.push(t("detail.error", { error: detail.error }));
   if (Array.isArray(detail.keys)) parts.push(detail.keys.join(", "));

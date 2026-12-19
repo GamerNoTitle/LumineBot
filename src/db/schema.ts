@@ -162,6 +162,7 @@ CREATE TABLE IF NOT EXISTS dm_messages (
   media_file_id    TEXT,
   media_unique_id  TEXT,
   meta             TEXT,             -- JSON：文件名、大小、宽高、时长、emoji 等
+  pre_verification INTEGER NOT NULL DEFAULT 0, -- 1 = 发送时用户尚未通过验证
   created_at       INTEGER NOT NULL
 );
 
@@ -186,6 +187,31 @@ export async function ensureSchema(db: D1Database): Promise<void> {
         console.warn("[schema] batch 建表失败，改为逐条执行:", err instanceof Error ? err.message : err);
         for (const statement of statements) {
           await db.prepare(statement).run();
+        }
+      }
+      // 已有库的增量迁移：给老消息补上「验证前消息」标记列
+      const columns = await db.prepare("PRAGMA table_info(dm_messages)").all<{ name: string }>();
+      if (!(columns.results ?? []).some((col) => col.name === "pre_verification")) {
+        try {
+          await db
+            .prepare("ALTER TABLE dm_messages ADD COLUMN pre_verification INTEGER NOT NULL DEFAULT 0")
+            .run();
+          await db
+            .prepare(
+              `UPDATE dm_messages
+                  SET pre_verification = 1
+                WHERE direction = 'in'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM verifications v
+                     WHERE v.user_id = dm_messages.user_id
+                       AND v.status = 'approved'
+                       AND v.decided_at IS NOT NULL
+                       AND v.decided_at <= dm_messages.created_at
+                  )`,
+            )
+            .run();
+        } catch (err) {
+          if (!/duplicate column name/i.test(String(err))) throw err;
         }
       }
     })().catch((err) => {

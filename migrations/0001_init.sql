@@ -161,6 +161,7 @@ CREATE TABLE IF NOT EXISTS dm_messages (
   media_file_id    TEXT,
   media_unique_id  TEXT,
   meta             TEXT,             -- JSON：文件名、大小、宽高、时长、emoji 等
+  pre_verification INTEGER NOT NULL DEFAULT 0, -- 1 = 发送时用户尚未通过验证
   created_at       INTEGER NOT NULL
 );
 

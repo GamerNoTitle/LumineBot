@@ -556,6 +556,7 @@ export interface DmMessageRow {
   media_file_id: string | null;
   media_unique_id: string | null;
   meta: string | null;
+  pre_verification: number;
   created_at: number;
 }
 
@@ -573,6 +574,7 @@ export interface NewDmMessage {
   mediaFileId: string | null;
   mediaUniqueId: string | null;
   meta: Record<string, unknown> | null;
+  preVerification: boolean;
   createdAt: number;
 }
 
@@ -581,8 +583,8 @@ export async function insertDmMessage(db: D1Database, row: NewDmMessage): Promis
     .prepare(
       `INSERT INTO dm_messages
         (user_id, direction, source, tg_chat_id, tg_message_id, admin_chat_id, admin_message_id,
-         reply_to_id, content_type, text, media_file_id, media_unique_id, meta, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         reply_to_id, content_type, text, media_file_id, media_unique_id, meta, pre_verification, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        RETURNING id`,
     )
     .bind(
@@ -599,6 +601,7 @@ export async function insertDmMessage(db: D1Database, row: NewDmMessage): Promis
       row.mediaFileId,
       row.mediaUniqueId,
       row.meta ? JSON.stringify(row.meta) : null,
+      row.preVerification ? 1 : 0,
       row.createdAt,
     )
     .first<{ id: number }>();

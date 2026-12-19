@@ -2410,3 +2410,16 @@ md-dialog {
     max-width: 88%;
   }
 }
+
+.msg__tag {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
