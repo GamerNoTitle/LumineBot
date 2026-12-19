@@ -1016,15 +1016,21 @@ function fmtTime(ts) {
 
 function fmtTimeFull(ts) {
   if (!ts) return "";
-  return new Date(ts).toLocaleString(undefined, {
+  const d = new Date(ts);
+  const base = d.toLocaleString(undefined, {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    timeZoneName: "short",
+    hour12: false,
   });
+  const zone =
+    new Intl.DateTimeFormat(undefined, { timeZoneName: "short" })
+      .formatToParts(d)
+      .find((part) => part.type === "timeZoneName")?.value ?? "";
+  return zone ? `${base} ${zone}` : base;
 }
 
 function fmtSize(bytes) {
