@@ -468,6 +468,58 @@ export async function deleteDmVerifiedUser(db: D1Database, userId: number): Prom
   return (result.meta.changes ?? 0) > 0;
 }
 
+
+/* ---------------------------------------------------------------- 用户绑定 */
+
+export interface BindingRow {
+  user_id: number;
+  display_name: string | null;
+  username: string | null;
+  method: string | null;
+  decided_at: number | null;
+  via_captcha: number;
+  github_login: string | null;
+  github_id: number | null;
+  bound_at: number | null;
+}
+
+/** 每个用户最近一次通过的验证 + 其 GitHub 绑定，用于后台「绑定」页展示。 */
+export async function listBindings(
+  db: D1Database,
+  options: { limit?: number; offset?: number } = {},
+): Promise<{ rows: BindingRow[]; total: number }> {
+  const limit = Math.min(200, Math.max(1, options.limit ?? 50));
+  const offset = Math.max(0, options.offset ?? 0);
+
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM (
+         SELECT v.user_id, v.display_name, v.username, v.method, v.decided_at,
+                CASE
+                  WHEN v.method IN ('github', 'github_oauth') THEN 0
+                  WHEN v.detail LIKE '%"captcha_passed":true%' THEN 1
+                  WHEN v.method = 'captcha' THEN 1
+                  ELSE 0
+                END AS via_captcha,
+                g.github_login, g.github_id, g.bound_at,
+                ROW_NUMBER() OVER (PARTITION BY v.user_id ORDER BY COALESCE(v.decided_at, v.created_at) DESC) AS rn
+         FROM verifications v
+         LEFT JOIN github_accounts g ON g.telegram_user_id = v.user_id
+         WHERE v.status = 'approved'
+       ) WHERE rn = 1
+       ORDER BY COALESCE(decided_at, 0) DESC
+       LIMIT ? OFFSET ?`,
+    )
+    .bind(limit, offset)
+    .all<BindingRow>();
+
+  const counted = await db
+    .prepare("SELECT COUNT(DISTINCT user_id) AS n FROM verifications WHERE status = 'approved'")
+    .first<{ n: number }>();
+
+  return { rows: results ?? [], total: counted?.n ?? 0 };
+}
+
 // ---------------------------------------------------------------- dm blacklist
 
 export interface DmBlacklistRow {

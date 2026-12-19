@@ -1720,7 +1720,8 @@ md-dialog {
 
 @media (max-width: 360px) {
   .page-top__left .logo {
-    display: none;
+    width: 28px;
+    height: 28px;
   }
 }
 

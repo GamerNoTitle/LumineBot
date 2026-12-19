@@ -15,6 +15,7 @@ import {
   getGithubAccount,
   getVerification,
   insertDmMessage,
+  listBindings,
   listConversations,
   listDmMessages,
   listVerifications,
@@ -45,6 +46,7 @@ import { approveVerification } from "../verify/finalize";
 import { SETTINGS, SETTING_MAP, validateSetting, writeSettings } from "../config/settings";
 import { authorizeUrl, exchangeCode, fetchGithubAccount, oauthEnabled } from "../lib/github-oauth";
 import { validateInitData, type InitDataUser } from "./initdata";
+import { normalizeGithubUsername, isValidGithubUsername } from "../lib/github";
 
 export type AppBindings = { Bindings: Env; Variables: { ctx: BotContext } };
 
@@ -759,6 +761,118 @@ export function createApi(): Hono<AppBindings> {
       detail: { keys: allowed },
     });
     return c.json({ ok: true, reset: allowed });
+  });
+
+  // ------------------------------------------------------------ 用户绑定
+
+  api.get("/api/admin/bindings", async (c) => {
+    const auth = await requireAdmin(c);
+    if ("error" in auth) return c.json({ ok: false, error: auth.error }, auth.status);
+    const ctx = auth.ctx;
+    const limit = Number.parseInt(c.req.query("limit") ?? "50", 10);
+    const offset = Number.parseInt(c.req.query("offset") ?? "0", 10);
+    const { rows, total } = await listBindings(ctx.db, {
+      limit: Number.isFinite(limit) ? limit : 50,
+      offset: Number.isFinite(offset) ? offset : 0,
+    });
+    return c.json({
+      ok: true,
+      total,
+      rows: rows.map((row) => ({
+        userId: row.user_id,
+        displayName: row.display_name ?? row.username ?? String(row.user_id),
+        username: row.username,
+        method: row.method,
+        viaCaptcha: row.via_captcha === 1,
+        decidedAt: row.decided_at,
+        github: row.github_login
+          ? { login: row.github_login, id: row.github_id, boundAt: row.bound_at }
+          : null,
+      })),
+    });
+  });
+
+  api.get("/api/admin/bindings.csv", async (c) => {
+    const auth = await requireAdmin(c);
+    if ("error" in auth) return c.json({ ok: false, error: auth.error }, auth.status);
+    const ctx = auth.ctx;
+    const rows: Awaited<ReturnType<typeof listBindings>>["rows"] = [];
+    const pageSize = 200;
+    for (let offset = 0; offset < 10000; offset += pageSize) {
+      const page = await listBindings(ctx.db, { limit: pageSize, offset });
+      rows.push(...page.rows);
+      if (page.rows.length < pageSize || rows.length >= page.total) break;
+    }
+    const header = [
+      "telegram_user_id",
+      "display_name",
+      "username",
+      "method",
+      "via_captcha",
+      "decided_at",
+      "github_login",
+      "github_id",
+      "github_bound_at",
+    ];
+    const lines = [header.join(",")];
+    for (const row of rows) {
+      lines.push(
+        [
+          row.user_id,
+          row.display_name ?? "",
+          row.username ?? "",
+          row.method ?? "",
+          row.via_captcha === 1 ? "true" : "false",
+          row.decided_at ? new Date(row.decided_at).toISOString() : "",
+          row.github_login ?? "",
+          row.github_id ?? "",
+          row.bound_at ? new Date(row.bound_at).toISOString() : "",
+        ]
+          .map(csvCell)
+          .join(","),
+      );
+    }
+    return new Response("\uFEFF" + lines.join("\r\n"), {
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": `attachment; filename="dm-bindings-${new Date().toISOString().slice(0, 10)}.csv"`,
+        "cache-control": "no-store",
+      },
+    });
+  });
+
+  api.get("/api/github/avatar/:login", async (c) => {
+    const login = normalizeGithubUsername(c.req.param("login") ?? "");
+    if (!isValidGithubUsername(login)) return c.text("bad request", 400);
+    const sources = [
+      `https://avatars.githubusercontent.com/${encodeURIComponent(login)}`,
+      `https://github.com/${encodeURIComponent(login)}.png?size=160`,
+    ];
+    let res: Response | null = null;
+    for (const url of sources) {
+      try {
+        const attempt = await fetch(url, {
+          headers: { accept: "image/*", "user-agent": "telegram-dm-assistant" },
+          redirect: "follow",
+        });
+        if (attempt.ok) {
+          res = attempt;
+          break;
+        }
+      } catch {
+        /* 换下一个来源 */
+      }
+    }
+    if (!res) return c.text("not found", 404);
+    return new Response(res.body, {
+      headers: {
+        "content-type": (() => {
+          const type = res.headers.get("content-type") ?? "";
+          return type.startsWith("image/") ? type : "image/png";
+        })(),
+        "cache-control": "public, max-age=86400",
+      },
+    });
   });
 
   // ------------------------------------------------------------ 审计

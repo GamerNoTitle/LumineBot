@@ -340,6 +340,7 @@ function switchTab(name) {
   $("view-verify").classList.toggle("hidden", name !== "verify");
   $("view-inbox").classList.toggle("hidden", name !== "inbox");
   $("view-audit").classList.toggle("hidden", name !== "audit");
+  $("view-bindings").classList.toggle("hidden", name !== "bindings");
   $("view-settings").classList.toggle("hidden", name !== "settings");
   for (const button of $("nav").querySelectorAll("button")) {
     button.setAttribute("aria-selected", String(button.dataset.view === name));
@@ -355,6 +356,9 @@ function switchTab(name) {
   if (name === "audit" && !state.auditLoaded) {
     state.auditLoaded = true;
     void loadAudit();
+  }
+  if (name === "bindings") {
+    void loadBindings();
   }
   if (name === "settings" && state.settingsState.fields.length === 0) {
     void loadSettings();
@@ -1983,6 +1987,89 @@ async function downloadCsv() {
   }
 }
 
+/* ---------------------------------------------------------------- 用户绑定 */
+
+const BINDING_METHOD_LABEL = {
+  captcha: "bindings.method.captcha",
+  github: "bindings.method.github",
+  github_oauth: "bindings.method.oauth",
+  admin_pass: "bindings.method.admin",
+  admin: "bindings.method.admin",
+};
+
+async function loadBindings() {
+  const body = $("bindings-body");
+  if (!body) return;
+  body.innerHTML = `<p class="md-typescale-body-medium muted">${esc(t("bindings.loading"))}</p>`;
+  try {
+    const data = await api("/api/admin/bindings?limit=200");
+    renderBindings(data);
+  } catch (err) {
+    body.innerHTML = `<div class="card"><p class="captcha__err">${esc(err.message)}</p></div>`;
+  }
+}
+
+function renderBindings(data) {
+  const body = $("bindings-body");
+  const rows = data.rows ?? [];
+  $("bindings-hint").textContent = t("bindings.count", { count: data.total ?? rows.length });
+
+  if (rows.length === 0) {
+    body.innerHTML = `<div class="card"><p class="md-typescale-body-medium muted">${esc(t("bindings.empty"))}</p></div>`;
+    return;
+  }
+
+  const items = rows.map((row) => {
+    const methodKey = row.viaCaptcha
+      ? "bindings.method.captcha"
+      : (BINDING_METHOD_LABEL[row.method ?? ""] ?? "bindings.method.other");
+    const gh = row.github
+      ? `<a class="bind__gh" href="https://github.com/${encodeURIComponent(row.github.login)}" target="_blank" rel="noreferrer">
+           <img class="bind__avatar" src="/api/github/avatar/${encodeURIComponent(row.github.login)}" alt="" loading="lazy" onerror="this.remove()" />
+           <span class="bind__gh-name">${esc(row.github.login)}</span>
+           <span class="bind__gh-id">${esc(row.github.id ?? "-")}</span>
+         </a>`
+      : `<span class="bind__gh-empty">${esc(t("bindings.notBound"))}</span>`;
+    const verifiedAt = row.decidedAt ? ` · ${fmtTime(row.decidedAt)}` : "";
+    return `<div class="bind">
+      <div class="bind__top">
+        <a class="bind__name" href="tg://user?id=${row.userId}">${esc(row.displayName)}</a>
+        <span class="bind__method ${row.viaCaptcha ? "is-captcha" : ""}">${esc(t(methodKey))}</span>
+      </div>
+      <div class="bind__sub">${row.username ? `@${esc(row.username)}` : `#${row.userId}`}</div>
+      <div class="bind__group">${esc(t("bindings.viaDm"))}${esc(verifiedAt)}</div>
+      <div class="bind__github">${gh}</div>
+    </div>`;
+  });
+
+  const header = `<div class="bind bind--head">
+      <span>${esc(t("bindings.col.user"))}</span>
+      <span>${esc(t("bindings.col.method"))}</span>
+    </div>`;
+  body.innerHTML = `<div class="card bind-card">${header}${items.join("")}</div>`;
+}
+
+async function downloadBindingsCsv() {
+  const button = $("btn-bindings-csv");
+  if (button) button.setAttribute("disabled", "");
+  try {
+    const res = await fetch("/api/admin/bindings.csv", { headers: authHeaders() });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `dm-bindings-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(t("audit.csvStarted"));
+  } catch (err) {
+    $("bindings-hint").textContent = t("audit.exportFail", { error: err.message });
+  } finally {
+    if (button) button.removeAttribute("disabled");
+  }
+}
+
 /* ---------------------------------------------------------------- 运行配置 */
 
 const SETTINGS_GROUPS = ["basic", "verify", "captcha", "github"];
@@ -2327,6 +2414,7 @@ function retranslate() {
       renderThread();
     }
     if (!$("view-audit").classList.contains("hidden")) void loadAudit();
+    if (!$("view-bindings").classList.contains("hidden")) void loadBindings();
     if (!$("view-settings").classList.contains("hidden") && state.settingsState.fields.length > 0) renderSettings();
     return;
   }
@@ -2354,6 +2442,7 @@ $("dialog-close").addEventListener("click", () => {
 });
 
 $("btn-audit-csv").addEventListener("click", () => void downloadCsv());
+$("btn-bindings-csv").addEventListener("click", () => void downloadBindingsCsv());
 $("settings-save").addEventListener("click", () => void saveSettings());
 
 // 收件箱事件

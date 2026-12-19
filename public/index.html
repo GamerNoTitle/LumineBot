@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title></title>
-    <link rel="stylesheet" href="./styles.css?v=1" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
     <script src="./vendor/telegram-web-app.js"></script>
   </head>
   <body>
@@ -20,6 +20,7 @@
             <button type="button" role="tab" data-view="verify" aria-selected="true" data-i18n="nav.verify"></button>
             <button type="button" role="tab" data-view="inbox" aria-selected="false" data-i18n="nav.inbox" class="hidden"></button>
             <button type="button" role="tab" data-view="audit" aria-selected="false" data-i18n="nav.audit" class="hidden"></button>
+            <button type="button" role="tab" data-view="bindings" aria-selected="false" data-i18n="nav.bindings" class="hidden"></button>
             <button type="button" role="tab" data-view="settings" aria-selected="false" data-i18n="nav.settings" class="hidden"></button>
           </div>
         </div>
@@ -144,6 +145,22 @@
         <div id="audit-body"></div>
       </section>
 
+      <section id="view-bindings" class="view hidden">
+        <header class="page-head">
+          <h1 class="md-typescale-headline-large" data-i18n="bindings.title"></h1>
+          <p class="md-typescale-body-medium muted" data-i18n="bindings.sub"></p>
+        </header>
+        <div class="card">
+          <div class="filter-row filter-row--inline">
+            <p class="md-typescale-body-small muted" id="bindings-hint"></p>
+            <div class="filter-actions">
+              <md-outlined-button id="btn-bindings-csv" data-i18n="bindings.export"></md-outlined-button>
+            </div>
+          </div>
+        </div>
+        <div id="bindings-body"></div>
+      </section>
+
       <section id="view-settings" class="view hidden">
         <div class="panel" id="settings-panel">
           <div class="panel__head">
@@ -180,6 +197,6 @@
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-    <script type="module" src="./app.js?v=1"></script>
+    <script type="module" src="./app.js?v=2"></script>
   </body>
 </html>
