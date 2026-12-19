@@ -45,7 +45,7 @@ export async function runScheduled(env: Env): Promise<void> {
 
   const date = new Date(now);
   if (date.getUTCHours() === 3 && date.getUTCMinutes() < 5) {
-    const pruned = await pruneOldVerifications(db, config.retentionDays);
+    const pruned = config.retentionDays > 0 ? await pruneOldVerifications(db, config.retentionDays) : 0;
     await pruneAdminTickets(db);
     const quotas = await pruneRateLimits(db);
     await db

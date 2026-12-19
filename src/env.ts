@@ -199,7 +199,7 @@ export async function loadConfig(env: Env): Promise<Config> {
     oauthRedirect: (get("GITHUB_OAUTH_REDIRECT") ?? "").trim() || null,
     githubMinAccountAgeDays: parseIntOr(get("GITHUB_MIN_ACCOUNT_AGE_DAYS"), 0, 0, 3650),
     githubRequiredOrg: (get("GITHUB_REQUIRED_ORG") ?? "").trim() || null,
-    retentionDays: parseIntOr(get("AUDIT_RETENTION_DAYS"), 365, 1, 3650),
+    retentionDays: parseIntOr(get("AUDIT_RETENTION_DAYS"), 365, 0, 3650),
     captchaEnabled: parseBool(raw("CAPTCHA_ENABLED"), true),
     captchaProvider,
     capjsUrl: (get("CAPTCHA_CAPJS_URL") || get("CAPTCHA_URL") || "https://cap.bili33.top").trim() || null,

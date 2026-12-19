@@ -24,7 +24,7 @@ export const SETTINGS: readonly SettingSpec[] = [
   { key: "DM_VERIFY_TTL_DAYS", group: "verify", type: "int", min: 1, max: 3650, hintKey: "settings.hint.DM_VERIFY_TTL_DAYS" },
   { key: "VERIFY_TTL_SECONDS", group: "verify", type: "int", min: 60, max: 86400, hintKey: "settings.hint.VERIFY_TTL_SECONDS" },
   { key: "VERIFY_DAILY_LIMIT", group: "verify", type: "int", min: 1, max: 50, hintKey: "settings.hint.VERIFY_DAILY_LIMIT" },
-  { key: "AUDIT_RETENTION_DAYS", group: "verify", type: "int", min: 1, max: 3650, hintKey: "settings.hint.AUDIT_RETENTION_DAYS" },
+  { key: "AUDIT_RETENTION_DAYS", group: "verify", type: "int", min: 0, max: 3650, hintKey: "settings.hint.AUDIT_RETENTION_DAYS" },
   { key: "CAPTCHA_ENABLED", group: "captcha", type: "bool", hintKey: "settings.hint.CAPTCHA_ENABLED" },
   { key: "CAPTCHA_PROVIDER", group: "captcha", type: "enum", options: ["cap", "turnstile"], hintKey: "settings.hint.CAPTCHA_PROVIDER" },
   { key: "CAPTCHA_CAPJS_URL", group: "captcha", type: "url", hintKey: "settings.hint.CAPTCHA_CAPJS_URL" },
