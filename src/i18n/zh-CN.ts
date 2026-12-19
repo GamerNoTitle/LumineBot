@@ -1,7 +1,6 @@
 /** 机器人文案（中文）。{name} 是占位符。 */
 export default {
-  "dm.verifyPrompt":
-    "你好！为了防止垃圾信息，请先打开下方 MiniApp 完成人机验证。\n验证通过后就可以直接给我发送消息了。",
+  "dm.verifyPrompt": "你好，为了防止垃圾信息，请先打开下方 MiniApp 完成人机验证，验证完毕后即可给我发送消息",
   "dm.openMiniApp": "打开 MiniApp 验证",
   "dm.verified": "验证成功，现在可以给我发送消息了！",
   "dm.verifyTimeout": "验证已超时，请重新发送消息获取新的验证入口。",
