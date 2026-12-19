@@ -108,6 +108,7 @@ const state = {
     allConversations: [],
     conversations: [],
     stats: null,
+    statsKey: "",
     filter: "all",
     query: "",
     selectedUserId: null,
@@ -1076,6 +1077,7 @@ function startInboxPolling() {
       const scrollTop = list?.scrollTop ?? 0;
       state.inbox.allConversations = data.conversations ?? [];
       state.inbox.stats = data.stats ?? null;
+      renderInboxStats();
       applyInboxData();
       if (list) list.scrollTop = scrollTop;
 
@@ -1134,7 +1136,6 @@ function filterConversations(list) {
 
 function applyInboxData() {
   state.inbox.conversations = filterConversations(state.inbox.allConversations);
-  renderInboxStats();
   renderConversationList();
 }
 
@@ -1145,18 +1146,23 @@ async function loadInbox() {
     const data = await api(`/api/dm/conversations?${query.toString()}`);
     state.inbox.allConversations = data.conversations ?? [];
     state.inbox.stats = data.stats ?? null;
+    renderInboxStats();
     applyInboxData();
   } catch (err) {
     $("inbox-list").innerHTML = `<p class="inbox__empty-text">${esc(t("audit.loadFail", { error: err.message }))}</p>`;
   }
 }
 
-function renderInboxStats() {
+function renderInboxStats(force = false) {
   const s = state.inbox.stats;
   if (!s) {
+    state.inbox.statsKey = "";
     $("inbox-stats").innerHTML = "";
     return;
   }
+  const key = `${Number(s.total || 0)}|${Number(s.unread || 0)}|${Number(s.verified || 0)}|${Number(s.blocked || 0)}`;
+  if (!force && state.inbox.statsKey === key) return;
+  state.inbox.statsKey = key;
   $("inbox-stats").innerHTML = `
     <div class="card">
       <div class="stats">
@@ -1250,6 +1256,7 @@ async function loadThread() {
       if (state.inbox.stats) {
         state.inbox.stats.unread = Math.max(0, Number(state.inbox.stats.unread || 0) - 1);
       }
+      renderInboxStats();
       applyInboxData();
     }
   } catch (err) {
@@ -2315,7 +2322,7 @@ function retranslate() {
   }
   if (state.superAdmin) {
     if (!$("view-inbox").classList.contains("hidden")) {
-      renderInboxStats();
+      renderInboxStats(true);
       renderConversationList();
       renderThread();
     }
@@ -2369,7 +2376,6 @@ $("inbox-filter").addEventListener("click", (event) => {
     b.setAttribute("aria-selected", String(b === button));
   }
   applyInboxData();
-  void loadInbox();
 });
 
 $("inbox-list").addEventListener("click", (event) => {
