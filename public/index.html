@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#5060B0" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title></title>
+    <link rel="stylesheet" href="./styles.css?v=1" />
+    <script src="./vendor/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <div class="page-top">
+        <div class="page-top__left">
+          <img class="logo" src="./icon-192.png" alt="" width="40" height="40" data-i18n-alt="app.name" />
+          <div class="segmented" role="tablist" data-i18n-aria="nav.aria" aria-label="" id="nav">
+            <button type="button" role="tab" data-view="verify" aria-selected="true" data-i18n="nav.verify"></button>
+            <button type="button" role="tab" data-view="inbox" aria-selected="false" data-i18n="nav.inbox" class="hidden"></button>
+            <button type="button" role="tab" data-view="audit" aria-selected="false" data-i18n="nav.audit" class="hidden"></button>
+            <button type="button" role="tab" data-view="settings" aria-selected="false" data-i18n="nav.settings" class="hidden"></button>
+          </div>
+        </div>
+        <md-icon-button id="theme-toggle" data-i18n-aria="nav.theme" aria-label="">
+          <md-icon id="theme-icon"></md-icon>
+        </md-icon-button>
+      </div>
+
+      <section id="view-verify" class="view">
+        <div class="hero" id="hero">
+          <div class="hero__copy">
+            <p class="hero__eyebrow" id="hero-eyebrow" data-i18n="app.name"></p>
+            <h1 class="hero__title" id="hero-title" data-i18n="hero.checking"></h1>
+            <p class="hero__sub" id="hero-sub" data-i18n="hero.checkingSub"></p>
+            <div class="hero__chips" id="hero-chips"></div>
+            <div class="hero__progress hidden" id="hero-progress" role="progressbar" data-i18n-aria="hero.progressAria" aria-label="">
+              <div class="wavy">
+                <svg class="wavy__svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="wavy__track" id="wavy-track" d="" />
+                </svg>
+                <div class="wavy__mask" id="wavy-mask">
+                  <svg class="wavy__svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="wavy__bar" id="wavy-bar" d="" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero__art" id="hero-art" aria-hidden="true"></div>
+        </div>
+
+        <div class="state" id="state-loading">
+          <md-circular-progress indeterminate></md-circular-progress>
+        </div>
+
+        <div class="state hidden" id="state-empty">
+          <div class="state__icon"><md-icon id="empty-icon"></md-icon></div>
+          <h2 class="md-typescale-headline-small" id="empty-title"></h2>
+          <p class="md-typescale-body-medium muted" id="empty-text"></p>
+          <div class="actions" id="empty-actions"></div>
+        </div>
+
+        <div id="pending" class="hidden">
+          <div class="panel" id="method-panel"></div>
+        </div>
+      </section>
+
+      <section id="view-inbox" class="view hidden">
+        <header class="page-head">
+          <h1 class="md-typescale-headline-large" data-i18n="inbox.title"></h1>
+          <p class="md-typescale-body-medium muted" data-i18n="inbox.sub"></p>
+        </header>
+
+        <div id="inbox-stats"></div>
+
+        <div class="inbox" id="inbox">
+          <aside class="inbox__list-card">
+            <div class="inbox__toolbar">
+              <md-outlined-text-field id="inbox-search" data-i18n-label="inbox.search" label=""></md-outlined-text-field>
+              <div class="segmented segmented--sm inbox__filters" id="inbox-filter" role="tablist">
+                <button type="button" role="tab" data-filter="all" aria-selected="true" data-i18n="inbox.filter.all"></button>
+                <button type="button" role="tab" data-filter="unread" aria-selected="false" data-i18n="inbox.filter.unread"></button>
+                <button type="button" role="tab" data-filter="verified" aria-selected="false" data-i18n="inbox.filter.verified"></button>
+                <button type="button" role="tab" data-filter="unverified" aria-selected="false" data-i18n="inbox.filter.unverified"></button>
+                <button type="button" role="tab" data-filter="blocked" aria-selected="false" data-i18n="inbox.filter.blocked"></button>
+              </div>
+            </div>
+            <div id="inbox-list" class="inbox__list"></div>
+          </aside>
+
+          <section class="inbox__thread-card" id="inbox-thread">
+            <div class="inbox__empty" id="inbox-thread-empty">
+              <md-icon id="inbox-empty-icon"></md-icon>
+              <p class="md-typescale-body-medium" data-i18n="inbox.select"></p>
+            </div>
+            <div class="inbox__thread hidden" id="inbox-thread-body">
+              <header class="inbox__thread-head">
+                <button type="button" class="inbox__back" id="inbox-back" data-i18n-aria="inbox.back" aria-label="">←</button>
+                <div class="inbox__avatar" id="thread-avatar"></div>
+                <div class="inbox__who">
+                  <div class="inbox__name" id="thread-name"></div>
+                  <div class="inbox__sub" id="thread-sub"></div>
+                </div>
+                <div class="inbox__thread-actions">
+                  <span class="status-chip" id="thread-status"></span>
+                  <button type="button" class="inbox__block" id="thread-block"></button>
+                </div>
+              </header>
+              <div class="inbox__messages" id="inbox-messages"></div>
+              <div class="inbox__composer">
+                <div class="inbox__reply-quote hidden" id="reply-quote">
+                  <span id="reply-quote-text"></span>
+                  <button type="button" id="reply-quote-cancel" aria-label="cancel">×</button>
+                </div>
+                <div class="inbox__composer-row">
+                  <textarea id="inbox-input" rows="1" data-i18n-placeholder="inbox.replyPlaceholder" placeholder=""></textarea>
+                  <button type="button" class="inbox__send" id="inbox-send" data-i18n="inbox.send"></button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view hidden">
+        <header class="page-head">
+          <h1 class="md-typescale-headline-large" data-i18n="audit.title"></h1>
+          <p class="md-typescale-body-medium muted" data-i18n="audit.sub"></p>
+        </header>
+
+        <div class="card">
+          <div class="filter-row filter-row--inline">
+            <p class="md-typescale-body-small muted" id="audit-hint"></p>
+            <div class="filter-actions">
+              <md-outlined-button id="btn-audit-csv" data-i18n="audit.export"></md-outlined-button>
+            </div>
+          </div>
+        </div>
+
+        <div id="audit-stats"></div>
+        <div id="audit-body"></div>
+      </section>
+
+      <section id="view-settings" class="view hidden">
+        <div class="panel" id="settings-panel">
+          <div class="panel__head">
+            <h2 class="md-typescale-headline-medium" data-i18n="settings.title"></h2>
+            <p class="md-typescale-body-medium muted" data-i18n="settings.desc"></p>
+          </div>
+          <div id="settings-form"></div>
+          <div class="settings__actions">
+            <md-filled-button id="settings-save" disabled data-i18n="settings.save"></md-filled-button>
+            <span id="settings-hint" class="md-typescale-body-small muted"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot md-typescale-label-medium">
+        <div class="dd dd--sm">
+          <button type="button" class="dd__btn" id="lang" aria-label="Language" aria-haspopup="listbox" aria-expanded="false"><span class="dd__label"></span></button>
+          <div class="dd__menu" role="listbox" hidden></div>
+        </div>
+        <span id="foot"></span>
+      </footer>
+    </div>
+
+    <md-dialog id="success-dialog" type="alert">
+      <div slot="headline" class="md-typescale-headline-small" id="dialog-title"></div>
+      <div slot="content" class="dialog-body">
+        <div class="dialog-icon" id="dialog-icon-wrap"><md-icon id="dialog-icon"></md-icon></div>
+        <p class="md-typescale-body-medium" id="dialog-text"></p>
+      </div>
+      <div slot="actions">
+        <md-filled-button id="dialog-close" data-i18n="dialog.closeDone"></md-filled-button>
+      </div>
+    </md-dialog>
+
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js?v=1"></script>
+  </body>
+</html>

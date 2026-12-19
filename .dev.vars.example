@@ -1,0 +1,19 @@
+# 复制为 .dev.vars 后 `wrangler dev` 会自动加载（此文件不要提交）
+# 线上 Worker 已经配置了 ENV_BOT_TOKEN / ENV_ADMIN_UID / ENV_BOT_SECRET，
+# 新代码也兼容 BOT_TOKEN / ADMIN_IDS / WEBHOOK_SECRET 这些更直白的名字。
+BOT_TOKEN=123456:AA-your-bot-token
+# webhook 路径段 + Telegram secret_token，两处必须一致；建议 32 位以上随机串
+WEBHOOK_SECRET=change-me-to-a-long-random-string
+# 超管 Telegram user id，逗号分隔；第一个是接收转发的管理员
+ADMIN_IDS=123456789
+# 可选：Mini App 绝对地址；留空则用 webhook 请求的 origin 自动推导
+MINI_APP_URL=
+
+# 可选：GitHub 验证（默认关闭，只开验证码）
+GITHUB_VERIFY_ENABLED=false
+GITHUB_TOKEN=
+GITHUB_MIN_ACCOUNT_AGE_DAYS=0
+GITHUB_REQUIRED_ORG=
+
+# 配置加密的根密钥（可选）：不填则用 BOT_TOKEN 派生
+SETTINGS_KEY=

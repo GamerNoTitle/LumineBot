@@ -1,0 +1,33 @@
+{
+  "name": "telegram-dm-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Telegram 私信验证与归档机器人，跑在 Cloudflare Workers + D1 上",
+  "scripts": {
+    "dev": "npm run build:ui && wrangler dev",
+    "deploy": "npm run build:ui && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:local": "wrangler d1 migrations apply database --local",
+    "db:remote": "wrangler d1 migrations apply database --remote",
+    "webhook": "node scripts/set-webhook.mjs",
+    "check": "tsc --noEmit && tsc -p ui --noEmit",
+    "build:ui": "node scripts/build-ui.mjs",
+    "build": "npm run build:ui"
+  },
+  "dependencies": {
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "@material/material-color-utilities": "^0.4.0",
+    "@material/web": "^2.5.0",
+    "@types/node": "^26.6.6",
+    "typescript": "^5.7.2",
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

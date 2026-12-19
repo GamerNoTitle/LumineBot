@@ -1,0 +1,32 @@
+/** Bot copy (English). Same keys as zh-CN. */
+export default {
+  "dm.verifyPrompt":
+    "Hi! To prevent spam, please open the MiniApp below and complete the captcha first.\nOnce verified, you can message me directly.",
+  "dm.openMiniApp": "Open MiniApp to verify",
+  "dm.verified": "Verified! You can now message me directly.",
+  "dm.verifyTimeout": "Verification timed out. Send a message again to get a new verification link.",
+  "dm.verifyFailed": "Verification failed. Send a message again to get a new verification link.",
+  "dm.rateLimited": "Too many verification attempts today. Please try again tomorrow.",
+  "dm.verifiedHelp": "You are verified and can message me directly.\n/help for help\n/id to see your ID",
+  "dm.userHelp": "Send any message to reach the admin.\nIf you are not verified yet, tap the MiniApp button to complete the captcha first.\n/id to see your ID",
+  "dm.idInfo": "Your ID: <code>{id}</code>",
+  "dm.adminPanel": "<b>DM Inbox</b>\nTap the button below to open the MiniApp, read all archived messages and reply directly.",
+  "dm.openInbox": "Open inbox",
+  "dm.adminLoginIssued": "Identity confirmed. Tap the button below to open the dashboard.",
+  "dm.adminLoginOpen": "Open dashboard",
+  "dm.adminLoginExpired": "This login link has expired. Please start again from the browser.",
+  "dm.adminOnly": "This command is for admins only.",
+  "dm.replyNotFound": "No user is linked to that forwarded message. Please reply in the MiniApp instead.",
+  "dm.adminHelp":
+    "<b>Admin commands</b>\n/start open inbox\n/inbox open inbox\n/id show ID\n/blacklist list blacklist\n/addblacklist &lt;uid|@user&gt; block user\n/delblacklist &lt;uid&gt; unblock user\nReply to a forwarded message to answer the user.",
+  "dm.blacklist.empty": "The DM blacklist is empty.",
+  "dm.blacklist.list": "<b>DM blacklist</b> ({count})\n{list}",
+  "dm.blacklist.item": "· <code>{id}</code> {name} · {time}",
+  "dm.blacklist.added": "Added to DM blacklist: <code>{id}</code>",
+  "dm.blacklist.removed": "Removed from DM blacklist: <code>{id}</code>",
+  "dm.blacklist.notFound": "That user is not on the blacklist: <code>{id}</code>",
+  "dm.blacklist.usage": "Usage: /addblacklist &lt;user id|@username&gt;",
+  "dm.blacklist.needId": "Please provide a numeric user ID.",
+  "dm.unknownCommand": "Unknown command. Send /help for help.",
+  "dm.replySentNotice": "Replied to user <code>{id}</code>",
+};

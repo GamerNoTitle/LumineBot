@@ -1,0 +1,32 @@
+/** 机器人文案（中文）。{name} 是占位符。 */
+export default {
+  "dm.verifyPrompt":
+    "你好！为了防止垃圾信息，请先打开下方 MiniApp 完成人机验证。\n验证通过后就可以直接给我发送消息了。",
+  "dm.openMiniApp": "打开 MiniApp 验证",
+  "dm.verified": "验证成功，现在可以给我发送消息了！",
+  "dm.verifyTimeout": "验证已超时，请重新发送消息获取新的验证入口。",
+  "dm.verifyFailed": "验证没有通过，请重新发送消息获取新的验证入口。",
+  "dm.rateLimited": "今日验证次数过多，请明天再试。",
+  "dm.verifiedHelp": "你已验证，可以直接发送消息。\n/help 查看帮助\n/id 查看你的 ID",
+  "dm.userHelp": "发送任意消息即可联系管理员。\n如果尚未验证，请先点击 MiniApp 按钮完成人机验证。\n/id 查看你的 ID",
+  "dm.idInfo": "你的 ID：<code>{id}</code>",
+  "dm.adminPanel": "<b>私信收件箱</b>\n点击下方按钮打开 MiniApp，查看所有私聊留档并直接回复。",
+  "dm.openInbox": "打开收件箱",
+  "dm.adminLoginIssued": "已确认你的身份，请点击下方按钮打开后台。",
+  "dm.adminLoginOpen": "打开后台",
+  "dm.adminLoginExpired": "登录链接已失效，请从浏览器重新发起验证。",
+  "dm.adminOnly": "只有管理员可以使用此功能。",
+  "dm.replyNotFound": "没有找到这条转发消息对应的用户，请打开 MiniApp 回复。",
+  "dm.adminHelp":
+    "<b>管理员命令</b>\n/start 打开收件箱\n/inbox 打开收件箱\n/id 查看 ID\n/blacklist 查看黑名单\n/addblacklist &lt;uid|@user&gt; 拉黑\n/delblacklist &lt;uid&gt; 移出黑名单\n回复转发消息即可回复用户。",
+  "dm.blacklist.empty": "私聊黑名单是空的。",
+  "dm.blacklist.list": "<b>私聊黑名单</b>（{count}）\n{list}",
+  "dm.blacklist.item": "· <code>{id}</code> {name} · {time}",
+  "dm.blacklist.added": "已加入私聊黑名单：<code>{id}</code>",
+  "dm.blacklist.removed": "已移出私聊黑名单：<code>{id}</code>",
+  "dm.blacklist.notFound": "黑名单里没有这个用户：<code>{id}</code>",
+  "dm.blacklist.usage": "用法：/addblacklist &lt;用户ID|@用户名&gt;",
+  "dm.blacklist.needId": "请提供数字用户 ID。",
+  "dm.unknownCommand": "未知命令，发送 /help 查看帮助。",
+  "dm.replySentNotice": "已回复用户 <code>{id}</code>",
+};
