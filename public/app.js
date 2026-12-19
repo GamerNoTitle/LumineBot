@@ -105,6 +105,7 @@ const state = {
   },
   settingsState: { fields: [], cleared: new Set(), busy: false },
   inbox: {
+    allConversations: [],
     conversations: [],
     stats: null,
     filter: "all",
@@ -1068,15 +1069,14 @@ function startInboxPolling() {
     if (state.inbox.polling) return;
     state.inbox.polling = true;
     try {
-      const query = new URLSearchParams({ filter: state.inbox.filter, limit: "100" });
+      const query = new URLSearchParams({ filter: "all", limit: "100" });
       if (state.inbox.query) query.set("q", state.inbox.query);
       const data = await api(`/api/dm/conversations?${query.toString()}`);
       const list = $("inbox-list");
       const scrollTop = list?.scrollTop ?? 0;
-      state.inbox.conversations = data.conversations ?? [];
+      state.inbox.allConversations = data.conversations ?? [];
       state.inbox.stats = data.stats ?? null;
-      renderInboxStats();
-      renderConversationList();
+      applyInboxData();
       if (list) list.scrollTop = scrollTop;
 
       const uid = state.inbox.selectedUserId;
@@ -1112,27 +1112,40 @@ function startInboxPolling() {
   }, 8000);
 }
 
+function conversationMatchesQuery(conv, query) {
+  if (!query) return true;
+  const needle = query.toLowerCase();
+  return [conv.displayName, conv.username, conv.lastMessagePreview, String(conv.userId)]
+    .some((value) => String(value ?? "").toLowerCase().includes(needle));
+}
+
+function filterConversations(list) {
+  const filter = state.inbox.filter;
+  const query = state.inbox.query;
+  return list.filter((conv) => {
+    if (!conversationMatchesQuery(conv, query)) return false;
+    if (filter === "unread") return conv.unread > 0;
+    if (filter === "verified") return Boolean(conv.verified);
+    if (filter === "unverified") return !conv.verified;
+    if (filter === "blocked") return Boolean(conv.blocked);
+    return true;
+  });
+}
+
+function applyInboxData() {
+  state.inbox.conversations = filterConversations(state.inbox.allConversations);
+  renderInboxStats();
+  renderConversationList();
+}
+
 async function loadInbox() {
-  const query = new URLSearchParams({ filter: state.inbox.filter, limit: "100" });
+  const query = new URLSearchParams({ filter: "all", limit: "100" });
   if (state.inbox.query) query.set("q", state.inbox.query);
   try {
     const data = await api(`/api/dm/conversations?${query.toString()}`);
-    state.inbox.conversations = data.conversations ?? [];
+    state.inbox.allConversations = data.conversations ?? [];
     state.inbox.stats = data.stats ?? null;
-    if (state.inbox.selectedUserId) {
-      const exists = state.inbox.conversations.some((c) => c.userId === state.inbox.selectedUserId);
-      if (!exists) {
-        state.inbox.selectedUserId = null;
-        state.inbox.contact = null;
-        state.inbox.messages = [];
-        state.inbox.replyTo = null;
-        stopInboxPolling();
-        $("inbox")?.classList.remove("thread-open");
-        renderThread();
-      }
-    }
-    renderInboxStats();
-    renderConversationList();
+    applyInboxData();
   } catch (err) {
     $("inbox-list").innerHTML = `<p class="inbox__empty-text">${esc(t("audit.loadFail", { error: err.message }))}</p>`;
   }
@@ -1229,14 +1242,15 @@ async function loadThread() {
     const box = $("inbox-messages");
     if (box) box.scrollTop = box.scrollHeight;
     await api(`/api/dm/conversations/${uid}/read`, { method: "POST", body: {} }).catch(() => undefined);
-    const conv = state.inbox.conversations.find((c) => c.userId === uid);
+    const conv =
+      state.inbox.allConversations.find((c) => c.userId === uid) ??
+      state.inbox.conversations.find((c) => c.userId === uid);
     if (conv && conv.unread > 0) {
       conv.unread = 0;
       if (state.inbox.stats) {
         state.inbox.stats.unread = Math.max(0, Number(state.inbox.stats.unread || 0) - 1);
       }
-      renderInboxStats();
-      renderConversationList();
+      applyInboxData();
     }
   } catch (err) {
     toast(err.message);
@@ -2323,9 +2337,10 @@ $("settings-save").addEventListener("click", () => void saveSettings());
 let inboxSearchTimer = 0;
 $("inbox-search").addEventListener("input", (event) => {
   const value = event.target.value ?? "";
+  state.inbox.query = value.trim();
+  applyInboxData();
   clearTimeout(inboxSearchTimer);
   inboxSearchTimer = window.setTimeout(() => {
-    state.inbox.query = value.trim();
     void loadInbox();
   }, 300);
 });
@@ -2337,6 +2352,7 @@ $("inbox-filter").addEventListener("click", (event) => {
   for (const b of $("inbox-filter").querySelectorAll("button")) {
     b.setAttribute("aria-selected", String(b === button));
   }
+  applyInboxData();
   void loadInbox();
 });
 
