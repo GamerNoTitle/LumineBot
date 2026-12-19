@@ -221,7 +221,7 @@ export default {
   "settings.hint.GITHUB_TOKEN": "Used to look up account age or organization. Leave blank if you do not use those checks",
   "settings.hint.GITHUB_SSH_ENABLED": "Off by default; when on, GitHub SSH signature appears as a verification method",
   "settings.hint.GITHUB_OAUTH_ENABLED": "Off by default; when on, GitHub OAuth appears as a verification method (Client ID and Secret required)",
-  "settings.hint.MINI_APP_URL": "Leave blank to use the current origin (https://dm.bili33.top)",
+  "settings.hint.MINI_APP_URL": "Leave blank to use the current request origin automatically",
   "settings.hint.TURNSTILE_SECRET": "Secret of Cloudflare Turnstile",
   "settings.hint.TURNSTILE_SITE_KEY": "Site key of Cloudflare Turnstile",
   "settings.hint.VERIFY_DAILY_LIMIT": "Verification attempts per account per day",

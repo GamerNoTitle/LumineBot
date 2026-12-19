@@ -2,7 +2,7 @@
 /**
  * 一键注册 webhook。
  *
- *   node scripts/set-webhook.mjs --url https://dm.bili33.top
+ *   node scripts/set-webhook.mjs --url https://<YOUR_DOMAIN>
  *   node scripts/set-webhook.mjs --info
  *   node scripts/set-webhook.mjs --delete
  *
@@ -45,7 +45,7 @@ const secret =
   process.env.ENV_BOT_SECRET ??
   devVars.WEBHOOK_SECRET ??
   devVars.ENV_BOT_SECRET;
-const baseUrl = arg("url") ?? process.env.WEBHOOK_URL ?? "https://dm.bili33.top";
+const baseUrl = arg("url") ?? process.env.WEBHOOK_URL;
 
 if (!token) {
   console.error("缺少 BOT_TOKEN / ENV_BOT_TOKEN（--token / 环境变量 / .dev.vars）");
@@ -111,6 +111,10 @@ if (args.includes("--delete")) {
   process.exit(0);
 }
 
+if (!baseUrl) {
+  console.error("缺少 --url 或 WEBHOOK_URL，例如 --url https://your-domain.example");
+  process.exit(1);
+}
 if (!secret) {
   console.error("缺少 WEBHOOK_SECRET / ENV_BOT_SECRET。");
   process.exit(1);

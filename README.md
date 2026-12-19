@@ -22,7 +22,7 @@
 - Cloudflare 账号
 - 找 [@BotFather](https://t.me/BotFather) 拿到的 Bot Token
 - 你的 Telegram 数字 ID
-- 一个域名（现在线上用的是 `dm.bili33.top`，没有的话 `.workers.dev` 也能跑，但国内访问可能不太稳）
+- 一个域名（没有的话 `.workers.dev` 也能跑，但国内访问可能不太稳）
 
 首先安装依赖并登录 Wrangler：
 

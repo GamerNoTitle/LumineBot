@@ -221,7 +221,7 @@ export default {
   "settings.hint.GITHUB_TOKEN": "查询账号年龄/组织时使用，未配置相关功能时可以留空",
   "settings.hint.GITHUB_SSH_ENABLED": "默认关闭；开启后小程序会出现 GitHub SSH 签名验证方式",
   "settings.hint.GITHUB_OAUTH_ENABLED": "默认关闭；开启后小程序会出现 GitHub OAuth 验证方式（需要配置 Client ID 和 Secret）",
-  "settings.hint.MINI_APP_URL": "留空则使用当前访问地址（https://dm.bili33.top）",
+  "settings.hint.MINI_APP_URL": "留空则自动使用当前访问的域名，不写死",
   "settings.hint.TURNSTILE_SECRET": "Cloudflare Turnstile 的 secret",
   "settings.hint.TURNSTILE_SITE_KEY": "Cloudflare Turnstile 的 site key",
   "settings.hint.VERIFY_DAILY_LIMIT": "每个账号每天最多发起多少次验证",
