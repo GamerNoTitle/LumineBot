@@ -1995,6 +1995,19 @@ md-dialog {
   font-size: 15px;
 }
 
+.conv__avatar,
+.inbox__avatar {
+  overflow: hidden;
+}
+
+.conv__avatar .avatar-img,
+.inbox__avatar .avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .conv__body {
   flex: 1;
   min-width: 0;

@@ -109,6 +109,8 @@ const state = {
     conversations: [],
     stats: null,
     statsKey: "",
+    avatarCache: new Map(),
+    avatarUrls: new Map(),
     filter: "all",
     query: "",
     selectedUserId: null,
@@ -1184,6 +1186,46 @@ function statusBadge(conv) {
   return `<span class="conv__badge">${esc(t("inbox.unverified"))}</span>`;
 }
 
+async function fetchAvatarUrl(userId) {
+  const cache = state.inbox.avatarCache;
+  if (cache.has(userId)) return cache.get(userId);
+  const promise = (async () => {
+    try {
+      const res = await fetch(`/api/dm/avatar/${userId}`, { headers: authHeaders() });
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      state.inbox.avatarUrls.set(userId, url);
+      return url;
+    } catch {
+      return null;
+    }
+  })();
+  cache.set(userId, promise);
+  return promise;
+}
+
+function avatarContent(userId, name) {
+  const url = state.inbox.avatarUrls.get(userId);
+  if (url) return `<img class="avatar-img" src="${url}" alt="" loading="lazy" />`;
+  return esc(initialOf(name));
+}
+
+async function hydrateAvatar(el) {
+  const userId = Number(el.dataset.avatarUserId);
+  if (!Number.isSafeInteger(userId) || userId <= 0) return;
+  if (el.querySelector("img.avatar-img")) return;
+  const url = await fetchAvatarUrl(userId);
+  if (!url || !el.isConnected || el.dataset.avatarUserId !== String(userId)) return;
+  el.innerHTML = `<img class="avatar-img" src="${url}" alt="" loading="lazy" />`;
+}
+
+function hydrateAvatars(root) {
+  for (const el of root.querySelectorAll("[data-avatar-user-id]")) {
+    void hydrateAvatar(el);
+  }
+}
+
 function renderConversationList() {
   const box = $("inbox-list");
   if (!box) return;
@@ -1200,7 +1242,7 @@ function renderConversationList() {
         : t("inbox.none");
       const time = fmtTime(conv.lastMessageAt || conv.firstSeenAt);
       return `<button type="button" class="conv${active}" data-user-id="${conv.userId}">
-        <span class="conv__avatar">${esc(initialOf(conv.displayName))}</span>
+        <span class="conv__avatar" data-avatar-user-id="${conv.userId}">${avatarContent(conv.userId, conv.displayName)}</span>
         <span class="conv__body">
           <span class="conv__top">
             <span class="conv__name">${esc(conv.displayName)}</span>
@@ -1215,6 +1257,7 @@ function renderConversationList() {
       </button>`;
     })
     .join("");
+  hydrateAvatars(box);
 }
 
 async function selectConversation(userId) {
@@ -1351,7 +1394,10 @@ function renderThread() {
   empty?.classList.add("hidden");
   threadBody?.classList.remove("hidden");
 
-  $("thread-avatar").textContent = initialOf(contact.displayName);
+  const avatar = $("thread-avatar");
+  avatar.dataset.avatarUserId = String(contact.userId);
+  avatar.innerHTML = avatarContent(contact.userId, contact.displayName);
+  void hydrateAvatar(avatar);
   $("thread-name").textContent = contact.displayName;
   $("thread-sub").textContent = contact.username
     ? `@${contact.username} · ID ${contact.userId}`
