@@ -5,12 +5,12 @@ import type { VerifyProvider } from "./types";
 
 /**
  * 默认只开启人机验证（Cap.js / Turnstile）。
- * GitHub SSH / OAuth 作为可选能力保留，在设置页打开 GITHUB_VERIFY_ENABLED 后启用。
+ * GitHub SSH / OAuth 作为可选能力保留，在设置页分别由 GITHUB_SSH_ENABLED / GITHUB_OAUTH_ENABLED 控制。
  */
 function buildAll(config?: Config): VerifyProvider[] {
   const all: VerifyProvider[] = [];
   if (config?.captchaEnabled && config.captchaProvider) all.push(captchaProvider);
-  if (config?.githubVerifyEnabled) all.push(githubProvider);
+  if (config?.githubSshEnabled) all.push(githubProvider);
   return all;
 }
 

@@ -11,7 +11,7 @@ export interface GithubAccount {
 }
 
 export function oauthEnabled(config: Config): boolean {
-  return Boolean(config.oauthClientId && config.oauthSecret);
+  return Boolean(config.githubOauthEnabled && config.oauthClientId && config.oauthSecret);
 }
 
 export function authorizeUrl(config: Config, state: string, redirectUri: string): string {

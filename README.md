@@ -107,7 +107,7 @@ curl https://<YOUR_DOMAIN>/health
 - 验证码有效期：10 分钟（`VERIFY_TTL_SECONDS=600`）
 - 每天最多验证次数：10 次（`VERIFY_DAILY_LIMIT=10`）
 - 验证通过后可以私聊 30 天（`DM_VERIFY_TTL_DAYS=30`）
-- GitHub 验证：默认关闭（`GITHUB_VERIFY_ENABLED=false`）
+- GitHub SSH / OAuth 验证：默认都关闭（`GITHUB_SSH_ENABLED=false`、`GITHUB_OAUTH_ENABLED=false`）
 
 这些都可以在 MiniApp 的「设置」页里改，保存后写入 D1 的 `settings` 表。
 

@@ -34,6 +34,9 @@ export interface Env {
   MINI_APP_URL?: string;
   TELEGRAM_API_BASE?: string;
 
+  GITHUB_SSH_ENABLED?: string;
+  GITHUB_OAUTH_ENABLED?: string;
+  /** 旧开关，兼容旧配置：新开关没填时作为两者的默认值 */
   GITHUB_VERIFY_ENABLED?: string;
   GITHUB_TOKEN?: string;
   GITHUB_KEYS_BASE?: string;
@@ -69,7 +72,8 @@ export interface Config {
   whitelistIds: number[];
   miniAppUrl: string | null;
   apiBase: string;
-  githubVerifyEnabled: boolean;
+  githubSshEnabled: boolean;
+  githubOauthEnabled: boolean;
   githubToken: string | null;
   githubKeysBase: string;
   oauthClientId: string | null;
@@ -170,6 +174,9 @@ export async function loadConfig(env: Env): Promise<Config> {
       : resolveCaptchaProvider(captchaRaw);
 
   const miniAppUrl = (get("MINI_APP_URL") ?? "").trim() || null;
+  const legacyGithubVerify = parseBool(raw("GITHUB_VERIFY_ENABLED"), false);
+  const githubSshEnabled = parseBool(raw("GITHUB_SSH_ENABLED"), legacyGithubVerify);
+  const githubOauthEnabled = parseBool(raw("GITHUB_OAUTH_ENABLED"), legacyGithubVerify);
 
   return {
     botToken,
@@ -183,7 +190,8 @@ export async function loadConfig(env: Env): Promise<Config> {
     whitelistIds: parseIntList(get("DM_WHITELIST_IDS")),
     miniAppUrl,
     apiBase: safeBase(get("TELEGRAM_API_BASE"), "https://api.telegram.org", "TELEGRAM_API_BASE"),
-    githubVerifyEnabled: parseBool(raw("GITHUB_VERIFY_ENABLED"), false),
+    githubSshEnabled,
+    githubOauthEnabled,
     githubToken: (get("GITHUB_TOKEN") ?? "").trim() || null,
     githubKeysBase: safeBase(get("GITHUB_KEYS_BASE"), "https://github.com", "GITHUB_KEYS_BASE"),
     oauthClientId: (get("GITHUB_OAUTH_CLIENT_ID") ?? "").trim() || null,

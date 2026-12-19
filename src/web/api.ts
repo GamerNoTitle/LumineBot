@@ -227,7 +227,8 @@ function effectiveSettings(config: Config, origin: string): Record<string, strin
     CAPTCHA_CAPJS_URL: config.capjsUrl ?? "",
     TURNSTILE_SITE_KEY: config.turnstileSiteKey ?? "",
     TURNSTILE_SECRET: config.turnstileSecret ?? "",
-    GITHUB_VERIFY_ENABLED: config.githubVerifyEnabled ? "true" : "false",
+    GITHUB_SSH_ENABLED: config.githubSshEnabled ? "true" : "false",
+    GITHUB_OAUTH_ENABLED: config.githubOauthEnabled ? "true" : "false",
     GITHUB_MIN_ACCOUNT_AGE_DAYS: String(config.githubMinAccountAgeDays),
     GITHUB_REQUIRED_ORG: config.githubRequiredOrg ?? "",
     GITHUB_TOKEN: config.githubToken ?? "",
@@ -347,7 +348,7 @@ export function createApi(): Hono<AppBindings> {
       quotaExceeded,
       verification: verification ? publicVerification(verification) : null,
       github: bound ? { login: bound.github_login } : null,
-      oauth: { enabled: ctx.config.githubVerifyEnabled && oauthEnabled(ctx.config) },
+      oauth: { enabled: oauthEnabled(ctx.config) },
     });
   });
 
@@ -523,7 +524,7 @@ export function createApi(): Hono<AppBindings> {
 
   api.get("/api/oauth/github/start", async (c) => {
     const ctx = c.get("ctx");
-    if (!ctx.config.githubVerifyEnabled || !oauthEnabled(ctx.config)) {
+    if (!oauthEnabled(ctx.config)) {
       return c.json({ ok: false, error: "OAuth 未配置" }, 503);
     }
     const auth = await readInitUser(c);
