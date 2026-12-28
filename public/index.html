@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title></title>
-    <link rel="stylesheet" href="./styles.css?v=10" />
+    <link rel="stylesheet" href="./styles.css?v=11" />
     <script src="./vendor/telegram-web-app.js"></script>
   </head>
   <body>
@@ -80,12 +80,15 @@
           <aside class="inbox__list-card">
             <div class="inbox__toolbar">
               <md-outlined-text-field id="inbox-search" data-i18n-label="inbox.search" label=""></md-outlined-text-field>
-              <div class="segmented segmented--sm inbox__filters" id="inbox-filter" role="tablist">
-                <button type="button" role="tab" data-filter="all" aria-selected="true" data-i18n="inbox.filter.all"></button>
-                <button type="button" role="tab" data-filter="unread" aria-selected="false" data-i18n="inbox.filter.unread"></button>
-                <button type="button" role="tab" data-filter="verified" aria-selected="false" data-i18n="inbox.filter.verified"></button>
-                <button type="button" role="tab" data-filter="unverified" aria-selected="false" data-i18n="inbox.filter.unverified"></button>
-                <button type="button" role="tab" data-filter="blocked" aria-selected="false" data-i18n="inbox.filter.blocked"></button>
+              <div class="inbox__filter-row">
+                <div class="segmented segmented--sm inbox__filters" id="inbox-filter" role="tablist">
+                  <button type="button" role="tab" data-filter="all" aria-selected="true" data-i18n="inbox.filter.all"></button>
+                  <button type="button" role="tab" data-filter="unread" aria-selected="false" data-i18n="inbox.filter.unread"></button>
+                  <button type="button" role="tab" data-filter="verified" aria-selected="false" data-i18n="inbox.filter.verified"></button>
+                  <button type="button" role="tab" data-filter="unverified" aria-selected="false" data-i18n="inbox.filter.unverified"></button>
+                  <button type="button" role="tab" data-filter="blocked" aria-selected="false" data-i18n="inbox.filter.blocked"></button>
+                </div>
+                <button type="button" class="inbox__read-all" id="inbox-read-all" data-i18n="inbox.readAll"></button>
               </div>
             </div>
             <div id="inbox-list" class="inbox__list"></div>
@@ -197,6 +200,6 @@
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-    <script type="module" src="./app.js?v=10"></script>
+    <script type="module" src="./app.js?v=11"></script>
   </body>
 </html>

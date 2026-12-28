@@ -1933,9 +1933,39 @@ md-dialog {
   width: 100%;
 }
 
+.inbox__filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .inbox__filters {
-  align-self: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: 100%;
+}
+
+.inbox__read-all {
+  flex: none;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: 500 12px/1 var(--md-ref-typeface-plain);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.inbox__read-all:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  color: var(--md-sys-color-primary);
+}
+
+.inbox__read-all:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .inbox__list {

@@ -105,6 +105,8 @@ export default {
   "inbox.preVerification": "Before verification",
   "inbox.reverify": "Re-verify",
   "inbox.reverifiedToast": "Verification cleared; the user must verify again on their next message",
+  "inbox.readAll": "Mark all read",
+  "inbox.readAllToast": "All conversations marked as read",
   "inbox.reply": "Reply",
   "inbox.replyPlaceholder": "Type a reply…",
   "inbox.replyQuote": "Replying to: {text}",

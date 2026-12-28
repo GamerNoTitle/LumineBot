@@ -919,6 +919,21 @@ export async function markConversationRead(
     .run();
 }
 
+export async function markAllConversationsRead(db: D1Database): Promise<number> {
+  const result = await db
+    .prepare(
+      `UPDATE dm_contacts
+          SET last_read_message_id = COALESCE(
+            (SELECT MAX(id) FROM dm_messages WHERE user_id = dm_contacts.user_id), 0
+          )
+        WHERE last_read_message_id < COALESCE(
+          (SELECT MAX(id) FROM dm_messages WHERE user_id = dm_contacts.user_id), 0
+        )`,
+    )
+    .run();
+  return result.meta.changes ?? 0;
+}
+
 export interface DmStats {
   total: number;
   unread: number;

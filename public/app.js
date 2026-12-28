@@ -1636,6 +1636,24 @@ async function sendReply() {
   }
 }
 
+async function markAllRead() {
+  const button = $("inbox-read-all");
+  if (button) button.disabled = true;
+  try {
+    await api("/api/dm/read-all", { method: "POST", body: {} });
+    for (const conv of state.inbox.allConversations) conv.unread = 0;
+    for (const conv of state.inbox.conversations) conv.unread = 0;
+    if (state.inbox.stats) state.inbox.stats.unread = 0;
+    renderInboxStats();
+    applyInboxData();
+    toast(t("inbox.readAllToast"));
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 async function reverifyContact() {
   const contact = state.inbox.contact;
   if (!contact) return;
@@ -2626,6 +2644,7 @@ $("inbox-list").addEventListener("click", (event) => {
 $("inbox-back").addEventListener("click", () => {
   $("inbox").classList.remove("thread-open");
 });
+$("inbox-read-all").addEventListener("click", () => void markAllRead());
 
 $("inbox-send").addEventListener("click", () => void sendReply());
 $("inbox-input").addEventListener("input", autoResizeInput);

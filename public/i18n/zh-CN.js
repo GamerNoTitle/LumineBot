@@ -105,6 +105,8 @@ export default {
   "inbox.preVerification": "验证前消息",
   "inbox.reverify": "重验",
   "inbox.reverifiedToast": "已清除验证，下次发送消息需要重新验证",
+  "inbox.readAll": "一键已读",
+  "inbox.readAllToast": "已全部标记为已读",
   "inbox.reply": "回复",
   "inbox.replyPlaceholder": "输入回复内容…",
   "inbox.replyQuote": "回复：{text}",

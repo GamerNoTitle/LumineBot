@@ -19,6 +19,7 @@ import {
   listConversations,
   listDmMessages,
   listVerifications,
+  markAllConversationsRead,
   markConversationRead,
   parseDetail,
   removeDmBlacklist,
@@ -1047,6 +1048,13 @@ export function createApi(): Hono<AppBindings> {
       messages: rows.map(serializeMessage),
       hasMore,
     });
+  });
+
+  api.post("/api/dm/read-all", async (c) => {
+    const auth = await requireAdmin(c);
+    if ("error" in auth) return c.json({ ok: false, error: auth.error }, auth.status);
+    const changes = await markAllConversationsRead(auth.ctx.db);
+    return c.json({ ok: true, changes });
   });
 
   api.post("/api/dm/conversations/:userId/read", async (c) => {
