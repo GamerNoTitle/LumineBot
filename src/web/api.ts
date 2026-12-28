@@ -1233,6 +1233,15 @@ export function createApi(): Hono<AppBindings> {
     const ctx = auth.ctx;
     const userId = Number.parseInt(c.req.param("userId") ?? "", 10);
     if (!Number.isSafeInteger(userId) || userId <= 0) return c.text("bad request", 400);
+
+    const cacheKey = new Request(`${new URL(c.req.url).origin}/__avatar_cache/${userId}`, { method: "GET" });
+    try {
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+    } catch {
+      /* 本地开发或缓存不可用时忽略 */
+    }
+
     const photos = await ctx.tg.safe<{ photos?: Array<Array<{ file_id: string }>> }>("getUserProfilePhotos", {
       user_id: userId,
       limit: 1,
@@ -1243,12 +1252,18 @@ export function createApi(): Hono<AppBindings> {
     if (!file?.file_path) return c.text("not found", 404);
     const res = await ctx.tg.downloadFile(file.file_path);
     if (!res.ok) return c.text("not found", 404);
-    return new Response(res.body, {
+    const response = new Response(res.body, {
       headers: {
         "content-type": "image/jpeg",
-        "cache-control": "private, max-age=3600",
+        "cache-control": "public, max-age=86400",
       },
     });
+    try {
+      await caches.default.put(cacheKey, response.clone());
+    } catch {
+      /* 忽略缓存写入失败 */
+    }
+    return response;
   });
 
   return api;

@@ -1211,18 +1211,71 @@ function avatarContent(userId, name) {
   return esc(initialOf(name));
 }
 
-async function hydrateAvatar(el) {
+const avatarQueue = [];
+let avatarActive = 0;
+const AVATAR_CONCURRENCY = 2;
+let avatarObserver = null;
+
+function drainAvatarQueue() {
+  while (avatarActive < AVATAR_CONCURRENCY && avatarQueue.length) {
+    const el = avatarQueue.shift();
+    if (!el || !el.isConnected) continue;
+    const userId = Number(el.dataset.avatarUserId);
+    if (!Number.isSafeInteger(userId) || userId <= 0) continue;
+    avatarActive += 1;
+    fetchAvatarUrl(userId)
+      .then((url) => {
+        if (!url || !el.isConnected || el.dataset.avatarUserId !== String(userId)) return;
+        el.innerHTML = `<img class="avatar-img" src="${url}" alt="" loading="lazy" />`;
+      })
+      .finally(() => {
+        avatarActive -= 1;
+        window.setTimeout(drainAvatarQueue, 60);
+      });
+  }
+}
+
+function enqueueAvatar(el) {
+  if (!el || el.querySelector("img.avatar-img")) return;
+  if (el.dataset.avatarQueued === "1") return;
+  el.dataset.avatarQueued = "1";
+  avatarQueue.push(el);
+  drainAvatarQueue();
+}
+
+function hydrateAvatar(el) {
+  if (!el) return;
+  if (el.querySelector("img.avatar-img")) return;
   const userId = Number(el.dataset.avatarUserId);
   if (!Number.isSafeInteger(userId) || userId <= 0) return;
-  if (el.querySelector("img.avatar-img")) return;
-  const url = await fetchAvatarUrl(userId);
-  if (!url || !el.isConnected || el.dataset.avatarUserId !== String(userId)) return;
-  el.innerHTML = `<img class="avatar-img" src="${url}" alt="" loading="lazy" />`;
+  if (state.inbox.avatarUrls.has(userId)) {
+    enqueueAvatar(el);
+    return;
+  }
+  if (!("IntersectionObserver" in window)) {
+    enqueueAvatar(el);
+    return;
+  }
+  if (!avatarObserver) {
+    avatarObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          avatarObserver?.unobserve(entry.target);
+          enqueueAvatar(entry.target);
+        }
+      },
+      { rootMargin: "120px" },
+    );
+  }
+  if (el.dataset.avatarObserved === "1") return;
+  el.dataset.avatarObserved = "1";
+  avatarObserver.observe(el);
 }
 
 function hydrateAvatars(root) {
   for (const el of root.querySelectorAll("[data-avatar-user-id]")) {
-    void hydrateAvatar(el);
+    hydrateAvatar(el);
   }
 }
 
@@ -1397,7 +1450,7 @@ function renderThread() {
   const avatar = $("thread-avatar");
   avatar.dataset.avatarUserId = String(contact.userId);
   avatar.innerHTML = avatarContent(contact.userId, contact.displayName);
-  void hydrateAvatar(avatar);
+  enqueueAvatar(avatar);
   $("thread-name").textContent = contact.displayName;
   $("thread-sub").textContent = contact.username
     ? `@${contact.username} · ID ${contact.userId}`
