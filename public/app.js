@@ -1505,58 +1505,108 @@ async function getMedia(id) {
   return item;
 }
 
-function hydrateMedia(root) {
-  for (const el of root.querySelectorAll("[data-media-id][data-media-kind]")) {
+const mediaQueue = [];
+let mediaActive = 0;
+const MEDIA_CONCURRENCY = 2;
+let mediaObserver = null;
+
+function renderMediaElement(el, item) {
+  const kind = el.dataset.mediaKind;
+  el.classList.add("is-loaded");
+  if (kind === "image" || kind === "image-sticker") {
+    const img = document.createElement("img");
+    img.className = kind === "image-sticker" ? "msg__sticker-img" : "msg__img";
+    img.src = item.url;
+    img.alt = "";
+    img.loading = "lazy";
+    img.addEventListener("error", () => {
+      el.innerHTML = `<span class="muted">${esc(t("inbox.mediaFailed"))}</span>`;
+    });
+    el.replaceChildren(img);
+    return;
+  }
+  if (kind === "video" || kind === "video-sticker") {
+    const video = document.createElement("video");
+    video.src = item.url;
+    video.playsInline = true;
+    video.className = kind === "video-sticker" ? "msg__sticker-video" : "msg__video";
+    if (kind === "video-sticker") {
+      video.autoplay = true;
+      video.loop = true;
+      video.muted = true;
+    } else {
+      video.controls = true;
+    }
+    el.replaceChildren(video);
+    return;
+  }
+  if (kind === "audio") {
+    const audio = document.createElement("audio");
+    audio.src = item.url;
+    audio.controls = true;
+    audio.className = "msg__audio";
+    el.replaceChildren(audio);
+  }
+}
+
+function drainMediaQueue() {
+  while (mediaActive < MEDIA_CONCURRENCY && mediaQueue.length) {
+    const el = mediaQueue.shift();
+    if (!el || !el.isConnected) continue;
     const kind = el.dataset.mediaKind;
-    if (kind === "document" || el.dataset.loading === "1" || el.classList.contains("is-loaded")) continue;
+    if (kind === "document" || el.classList.contains("is-loaded")) continue;
     const id = Number(el.dataset.mediaId);
-    el.dataset.loading = "1";
-    void getMedia(id)
+    if (!Number.isSafeInteger(id) || id <= 0) continue;
+    mediaActive += 1;
+    getMedia(id)
       .then((item) => {
-        el.classList.add("is-loaded");
-        if (kind === "image" || kind === "image-sticker") {
-          const img = document.createElement("img");
-          img.className = kind === "image-sticker" ? "msg__sticker-img" : "msg__img";
-          img.src = item.url;
-          img.alt = "";
-          img.loading = "lazy";
-          img.addEventListener("error", () => {
-            el.innerHTML = `<span class="muted">${esc(t("inbox.mediaFailed"))}</span>`;
-          });
-          el.replaceChildren(img);
-          return;
-        }
-        if (kind === "video" || kind === "video-sticker") {
-          const video = document.createElement("video");
-          video.src = item.url;
-          video.playsInline = true;
-          video.className = kind === "video-sticker" ? "msg__sticker-video" : "msg__video";
-          if (kind === "video-sticker") {
-            video.autoplay = true;
-            video.loop = true;
-            video.muted = true;
-          } else {
-            video.controls = true;
-          }
-          el.replaceChildren(video);
-          return;
-        }
-        if (kind === "audio") {
-          const audio = document.createElement("audio");
-          audio.src = item.url;
-          audio.controls = true;
-          audio.className = "msg__audio";
-          el.replaceChildren(audio);
-          return;
-        }
+        if (!el.isConnected || el.dataset.mediaId !== String(id)) return;
+        renderMediaElement(el, item);
       })
       .catch(() => {
+        if (!el.isConnected) return;
         el.classList.add("is-loaded");
         el.innerHTML = `<span class="muted">${esc(t("inbox.mediaFailed"))}</span>`;
+      })
+      .finally(() => {
+        mediaActive -= 1;
+        window.setTimeout(drainMediaQueue, 60);
       });
   }
 }
 
+function enqueueMedia(el) {
+  if (!el || el.classList.contains("is-loaded") || el.dataset.mediaQueued === "1") return;
+  el.dataset.mediaQueued = "1";
+  mediaQueue.push(el);
+  drainMediaQueue();
+}
+
+function hydrateMedia(root) {
+  for (const el of root.querySelectorAll("[data-media-id][data-media-kind]")) {
+    const kind = el.dataset.mediaKind;
+    if (kind === "document" || el.dataset.mediaQueued === "1" || el.classList.contains("is-loaded")) continue;
+    if (!("IntersectionObserver" in window)) {
+      enqueueMedia(el);
+      continue;
+    }
+    if (!mediaObserver) {
+      mediaObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            mediaObserver?.unobserve(entry.target);
+            enqueueMedia(entry.target);
+          }
+        },
+        { rootMargin: "200px" },
+      );
+    }
+    if (el.dataset.mediaObserved === "1") continue;
+    el.dataset.mediaObserved = "1";
+    mediaObserver.observe(el);
+  }
+}
 async function sendReply() {
   const input = $("inbox-input");
   const button = $("inbox-send");

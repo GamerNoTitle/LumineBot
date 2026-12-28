@@ -1208,6 +1208,14 @@ export function createApi(): Hono<AppBindings> {
     const row = await getDmMessage(ctx.db, id);
     if (!row || !row.media_file_id) return c.text("not found", 404);
 
+    const cacheKey = new Request(`${new URL(c.req.url).origin}/__media_cache/${id}`, { method: "GET" });
+    try {
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+    } catch {
+      /* 忽略缓存不可用 */
+    }
+
     const file = await ctx.tg.safe<{ file_path?: string }>("getFile", { file_id: row.media_file_id });
     if (!file?.file_path) return c.text("not found", 404);
     const res = await ctx.tg.downloadFile(file.file_path);
@@ -1217,14 +1225,20 @@ export function createApi(): Hono<AppBindings> {
     const filename = typeof meta.file_name === "string" && meta.file_name ? meta.file_name : null;
     const headers = new Headers();
     headers.set("content-type", inferMediaType(row));
-    headers.set("cache-control", "private, max-age=3600");
+    headers.set("cache-control", "public, max-age=3600");
     headers.set(
       "content-disposition",
       row.content_type === "document" && filename
         ? `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`
         : "inline",
     );
-    return new Response(res.body, { headers });
+    const response = new Response(res.body, { headers });
+    try {
+      await caches.default.put(cacheKey, response.clone());
+    } catch {
+      /* 忽略缓存写入失败 */
+    }
+    return response;
   });
 
   api.get("/api/dm/avatar/:userId", async (c) => {
