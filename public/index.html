@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title></title>
-    <link rel="stylesheet" href="./styles.css?v=11" />
+    <link rel="stylesheet" href="./styles.css?v=12" />
     <script src="./vendor/telegram-web-app.js"></script>
   </head>
   <body>
@@ -103,7 +103,7 @@
               <header class="inbox__thread-head">
                 <button type="button" class="inbox__back" id="inbox-back" data-i18n-aria="inbox.back" aria-label="">←</button>
                 <div class="inbox__avatar" id="thread-avatar"></div>
-                <div class="inbox__who">
+                <div class="inbox__who inbox__who--clickable" id="thread-who" role="button" tabindex="0">
                   <div class="inbox__name" id="thread-name"></div>
                   <div class="inbox__sub" id="thread-sub"></div>
                 </div>
@@ -187,6 +187,14 @@
       </footer>
     </div>
 
+    <md-dialog id="user-dialog">
+      <div slot="headline" class="md-typescale-headline-small" data-i18n="inbox.profile.title"></div>
+      <div slot="content" class="dialog-body" id="user-dialog-body"></div>
+      <div slot="actions">
+        <md-filled-button id="user-dialog-close" data-i18n="dialog.closeDone"></md-filled-button>
+      </div>
+    </md-dialog>
+
     <md-dialog id="success-dialog" type="alert">
       <div slot="headline" class="md-typescale-headline-small" id="dialog-title"></div>
       <div slot="content" class="dialog-body">
@@ -200,6 +208,6 @@
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-    <script type="module" src="./app.js?v=11"></script>
+    <script type="module" src="./app.js?v=12"></script>
   </body>
 </html>

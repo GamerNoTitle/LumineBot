@@ -1048,6 +1048,17 @@ function fmtSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+function estimateAccountCreated(userId) {
+  const tiers = [
+    [1e7, "2013"], [5e7, "2014"], [1e8, "2015"], [1.5e8, "2016"],
+    [2e8, "2017"], [3e8, "2018"], [4.5e8, "2019"], [6e8, "2020"],
+    [8e8, "2021"], [1.2e9, "2022"], [1.9e9, "2023"], [3e9, "2024"],
+    [5e9, "2024"], [6.5e9, "2025"], [7.5e9, "2025"], [9e9, "2026"],
+  ];
+  for (const [limit, year] of tiers) if (userId < limit) return year;
+  return null;
+}
+
 function initialOf(name) {
   return String(name ?? "").trim().slice(0, 1).toUpperCase() || "?";
 }
@@ -1666,6 +1677,48 @@ async function reverifyContact() {
   } catch (err) {
     toast(err.message);
   }
+}
+
+function openUserProfile() {
+  const contact = state.inbox.contact;
+  if (!contact) return;
+  const year = estimateAccountCreated(contact.userId);
+  const created = year
+    ? t("inbox.profile.created", { year })
+    : t("inbox.profile.createdUnknown");
+  const handle = contact.username
+    ? `@${esc(contact.username)} (${contact.userId})`
+    : `(${contact.userId})`;
+  const statusChip = contact.blocked
+    ? `<span class="status-chip tone-error">${esc(t("inbox.blocked"))}</span>`
+    : contact.verified
+      ? `<span class="status-chip tone-primary">${esc(t("inbox.verified"))}</span>`
+      : `<span class="status-chip tone-secondary">${esc(t("inbox.unverified"))}</span>`;
+  const verifiedUntil =
+    contact.verified && contact.verifiedUntil
+      ? `<p class="profile__meta">${esc(t("inbox.profile.verifiedUntil", { time: fmtTimeFull(contact.verifiedUntil) }))}</p>`
+      : "";
+  $("user-dialog-body").innerHTML = `
+    <div class="profile">
+      <div class="profile__avatar" id="profile-avatar">${avatarContent(contact.userId, contact.displayName)}</div>
+      <h2 class="profile__name">${esc(contact.displayName)}</h2>
+      <p class="profile__handle">${handle}</p>
+      <p class="profile__meta">${esc(created)}</p>
+      <div class="profile__badges">${statusChip}</div>
+      ${verifiedUntil}
+      <div class="profile__stats">
+        <div class="profile__stat"><span>${esc(t("inbox.profile.firstSeen"))}</span><b>${esc(fmtTimeFull(contact.firstSeenAt))}</b></div>
+        <div class="profile__stat"><span>${esc(t("inbox.profile.lastMessage"))}</span><b>${esc(fmtTimeFull(contact.lastMessageAt))}</b></div>
+        <div class="profile__stat"><span>${esc(t("inbox.profile.messageCount"))}</span><b>${esc(contact.messageCount ?? 0)}</b></div>
+      </div>
+    </div>`;
+  const avatar = $("profile-avatar");
+  if (avatar && !avatar.querySelector("img")) {
+    fetchAvatarUrl(contact.userId).then((url) => {
+      if (url) avatar.innerHTML = `<img src="${url}" alt="" />`;
+    });
+  }
+  $("user-dialog").show();
 }
 
 async function toggleBlock() {
@@ -2660,6 +2713,15 @@ $("reply-quote-cancel").addEventListener("click", () => {
 });
 $("thread-block").addEventListener("click", () => void toggleBlock());
 $("thread-reverify").addEventListener("click", () => void reverifyContact());
+$("thread-who").addEventListener("click", openUserProfile);
+$("thread-who").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    openUserProfile();
+  }
+});
+$("thread-avatar").addEventListener("click", openUserProfile);
+$("user-dialog-close").addEventListener("click", () => $("user-dialog").close());
 
 $("inbox-messages").addEventListener("click", async (event) => {
   const replyButton = event.target.closest(".msg__reply");
